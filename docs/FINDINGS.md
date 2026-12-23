@@ -359,3 +359,32 @@ A Claude agent in another project built a part with fsgen and reported what got 
 - Official usage (MCP `get_api_usage`) was 1166 when fsgen's ledger said 741: about 425 calls came from outside
   fsgen (the MCP server, other sessions or apps). Recalibrated with `fsgen usage --set-official 1166`. Two MCP doc
   searches followed; whether they counted was not measured.
+
+## Sketch constraints written in the script (2026-12-23)
+
+- Why: Local Shape (Lucasfrit/opencraft) exports its designs as fsgen Part Studio scripts, offline. Its sketches
+  hold the designer's relations and dimensions, which fsgen's generated constraints (origin distances for every
+  vertex) would replace. Scripts can now carry them as `skConstraint` / `skPoint` calls; see `fsgen spec` and
+  `fsgen/native/constraints.py`.
+- The push writes each one as a `BTMSketchConstraint-2` with the script's id, `localFirst`/`localSecond` point or
+  curve ids, `externalSecond` = the Origin query, and `length`/`angle`/`direction` parameters, the same shape fsgen
+  already sends for its generated COINCIDENT, HORIZONTAL, VERTICAL, DISTANCE and DIAMETER constraints (verified in
+  Onshape 2026-10-10). PARALLEL, PERPENDICULAR, TANGENT, EQUAL, CONCENTRIC, MIDPOINT, FIX, LENGTH, RADIUS and ANGLE
+  use the same layout with Onshape's own constraint type names (from Onshape's API documentation and forum
+  examples), but **none has been pushed to Onshape yet** (0 calls spent): the first real push should check them.
+- An arc's point ids in Onshape follow its counter-clockwise direction; a script's `"a.start"` is the skArc
+  `start` as written, so the push swaps start/end for arcs drawn clockwise.
+- fsgen does not solve sketches: the tracer checks that the drawn geometry satisfies every constraint (0.001 mm,
+  1e-5 rad), so the local build is what Onshape's solver keeps. The degrees-of-freedom count is an estimate
+  (redundant constraints are not detected).
+- Paste leaves the constraints out. Onshape's sketch solver inside custom features (`skConstraint` after
+  `newSketchOnPlane`) is not in the standard library documentation, and forum answers advise computing the
+  geometry directly instead (docs: forum.onshape.com discussions 8933 and 18551). A pasted feature therefore
+  follows its parameters only where the script's coordinates use `#variables`.
+- Reported by another session's research (Onshape's limits page and App Store FAQ, read 2026-12-23, not tested
+  here): calls made through a public Onshape App Store app, from the signed-in browser session, or from the API
+  Explorer while signed in do not count against the annual allocation; API keys and private OAuth apps do. There
+  is still no endpoint that adds several new features in one call (`POST …/features/updates` changes existing
+  ones only).
+- Dependency: build123d 0.15 changed `Compound()` and broke the fit check, viewer and recognition tests; pinned
+  below 0.14, untested 0.14 included (everything passes on 0.13 with cadquery-ocp 8.0.1, Python 3.13).

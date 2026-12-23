@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Sketch constraints and dimensions in the script.** `skConstraint(sk, "id", { "constraintType" :
+  ConstraintType.X, "localFirst" : …, "localSecond" : …, "length" | "angle" : … })` and `skPoint`, plain
+  FeatureScript. Coincident, horizontal, vertical, parallel, perpendicular, tangent, equal, concentric, midpoint,
+  fix; distance (minimum, horizontal, vertical), length, radius, diameter, angle; the origin as `externalSecond`.
+  `studio check` checks every constraint against the drawn geometry and prints the degrees of freedom left. A push
+  sends the script's constraints instead of generated ones, so a sketch exported from another CAD program keeps
+  its designer's relations and dimensions (with live `#variables`). Paste and the local build keep the geometry as
+  drawn. Example: `examples/native/constrained_bracket.fs`. Written for Local Shape's Onshape export.
+
+### Fixed
+
+- `build123d` is held below 0.14 (tested on 0.13): 0.15 changed the `Compound()` signature, which broke the fit check, the viewer and STEP
+  recognition (5 tests failed with 0.15; all pass with 0.13).
+
 ## 0.2.0 (2026-10-10)
 
 ### Added
