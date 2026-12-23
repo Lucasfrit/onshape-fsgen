@@ -217,3 +217,17 @@ def test_loft_helix_and_sweep():
     assert helix["world"]["clockwise"] and helix["world"]["pitch"] == helix["helicalPitch"]["value"]
     sweep = next(f for f in t["features"] if f["type"] == "sweep")
     assert sweep["path"]["feature"] == helix["name"] and sweep["operation"] == "ADD"
+
+
+def test_out_dash_writes_only_the_json_to_stdout(tmp_path, monkeypatch, capsys):
+    import sys
+    from fsgen.cli import main
+    monkeypatch.chdir(tmp_path)
+    for action, fmt in (("tree", FORMAT), ("bundle", "fsgen-feature-bundle/1")):
+        sys.argv = ["fsgen", "studio", action, str(EXAMPLES / "plate.fs"), "--out", "-"]
+        with pytest.raises(SystemExit) as done:
+            main()
+        assert done.value.code in (0, None)
+        out, err = capsys.readouterr()
+        assert json.loads(out)["format"] == fmt and "wrote stdout" in err
+    assert not (tmp_path / "out").exists()

@@ -149,7 +149,8 @@ Inserting it the way `push_trace` does:
 
 ## Tree JSON (`fsgen studio tree`, format `fsgen-tree/1`)
 
-`fsgen studio tree part.fs [--name N] [--out file.json]` writes the script's feature tree as JSON that another CAD
+`fsgen studio tree part.fs [--name N] [--out file.json]` (`--out -`: the JSON on stdout, messages on stderr; the same
+for `bundle` and `from-tree`) writes the script's feature tree as JSON that another CAD
 program can open as editable features (0 Onshape calls). It is written for Shapetree's File > Open, so a tree an AI
 writes for fsgen opens in Shapetree. `fsgen studio from-tree file.json [--out part.fs]` turns such a file back into
 a script. `tests/test_tree.py` checks that script → tree → script builds the same part for every example, and
@@ -200,7 +201,9 @@ in the file.
   as for skConstraint (`second` `"origin"` = the sketch origin; `direction` for DISTANCE).
 - Extrude `regions`: `{"kind": "all"}`, `{"kind": "outer"}` (qSketchRegion(sketch, true)) or
   `{"kind": "points", "points": [[x, y, z] mm …]}` (the regions containing those world points). `scope`: null (all
-  bodies) or the names of the features whose bodies an ADD/REMOVE/INTERSECT acts on. `depth` is null for
+  bodies) or the names of the features whose bodies an ADD/REMOVE/INTERSECT acts on. A body belongs to the feature
+  that created it (operation NEW, or a pattern instance); ADD/REMOVE/INTERSECT change bodies but make none, so a
+  scope names NEW features in practice. `depth` is null for
   THROUGH_ALL; `secondDirection`: null or `{endBound, depth}`.
 - Revolve: `sketch`, `regions` as for extrudes, `axis` = `{query, line: {origin mm, direction}, sketchLine}` where
   `sketchLine` is `{sketch, entity}` when the axis is a line of a sketch in the tree (usually a construction line),
