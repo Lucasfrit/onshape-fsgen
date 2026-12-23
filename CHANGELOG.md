@@ -26,6 +26,9 @@
 
 - `build123d` is held below 0.14 (tested on 0.13): 0.15 changed the `Compound()` signature, which broke the fit check, the viewer and STEP
   recognition (5 tests failed with 0.15; all pass with 0.13).
+- The wheel now contains `fsgen/native/featurespecs.json` and `catalog.json`; an installed (non-editable) fsgen
+  failed on import without them. `fsgen spec` and `recognize` still read files from a source checkout
+  (`examples/`, `rules.md`, `third_party/`).
 
 ## 0.2.0 (2026-10-10)
 
