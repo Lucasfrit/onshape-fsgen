@@ -1,0 +1,18 @@
+# Cloudflare Worker for the fsgen Onshape app (see README.md).
+name = "fsgen-onshape-app"
+main = "worker/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/auth/*", "/api/*"]
+
+[vars]
+ONSHAPE_OAUTH = "https://oauth.onshape.com"
+ONSHAPE_API = "https://cad.onshape.com"
+# ONSHAPE_CLIENT_ID is set per deployment: wrangler deploy --var ONSHAPE_CLIENT_ID:<id>
+# Secrets (never in this file): wrangler secret put ONSHAPE_CLIENT_SECRET ; wrangler secret put STATE_SECRET
+
+[observability]
+enabled = false # no request logs (privacy statement)

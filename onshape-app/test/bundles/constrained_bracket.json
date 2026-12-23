@@ -1,0 +1,979 @@
+{
+ "format": "fsgen-feature-bundle/1",
+ "name": "constrained_bracket",
+ "fsgenVersion": "0.2.0",
+ "featureScriptVersion": "3083",
+ "script": "constrained_bracket.fs",
+ "variableStudio": {
+  "name": "constrained_bracket variables",
+  "variables": [
+   {
+    "name": "width",
+    "expression": "60 mm",
+    "type": "LENGTH",
+    "description": ""
+   },
+   {
+    "name": "height",
+    "expression": "40 mm",
+    "type": "LENGTH",
+    "description": ""
+   },
+   {
+    "name": "wall",
+    "expression": "8 mm",
+    "type": "LENGTH",
+    "description": ""
+   },
+   {
+    "name": "holeDiameter",
+    "expression": "6 mm",
+    "type": "LENGTH",
+    "description": ""
+   },
+   {
+    "name": "thickness",
+    "expression": "10 mm",
+    "type": "LENGTH",
+    "description": ""
+   }
+  ]
+ },
+ "features": [
+  {
+   "name": "Profile",
+   "type": "newSketch",
+   "line": 14,
+   "feature": {
+    "btType": "BTMSketch-151",
+    "featureType": "newSketch",
+    "name": "Profile",
+    "parameters": [
+     {
+      "btType": "BTMParameterQueryList-148",
+      "parameterId": "sketchPlane",
+      "queries": [
+       {
+        "btType": "BTMIndividualQuery-138",
+        "queryString": "query=qCreatedBy(makeId(\"Top\"), EntityType.FACE);"
+       }
+      ]
+     }
+    ],
+    "entities": [
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l1",
+      "isConstruction": false,
+      "startPointId": "l1.start",
+      "endPointId": "l1.end",
+      "startParam": 0.0,
+      "endParam": 0.06,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.0,
+       "pntY": 0.0,
+       "dirX": 1.0,
+       "dirY": 0.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l2",
+      "isConstruction": false,
+      "startPointId": "l2.start",
+      "endPointId": "l2.end",
+      "startParam": 0.0,
+      "endParam": 0.008,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.06,
+       "pntY": 0.0,
+       "dirX": 0.0,
+       "dirY": 1.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l3",
+      "isConstruction": false,
+      "startPointId": "l3.start",
+      "endPointId": "l3.end",
+      "startParam": 0.0,
+      "endParam": 0.052,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.06,
+       "pntY": 0.008,
+       "dirX": -1.0,
+       "dirY": 0.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l4",
+      "isConstruction": false,
+      "startPointId": "l4.start",
+      "endPointId": "l4.end",
+      "startParam": 0.0,
+      "endParam": 0.032,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.008,
+       "pntY": 0.008,
+       "dirX": 0.0,
+       "dirY": 1.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l5",
+      "isConstruction": false,
+      "startPointId": "l5.start",
+      "endPointId": "l5.end",
+      "startParam": 0.0,
+      "endParam": 0.008,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.008,
+       "pntY": 0.04,
+       "dirX": -1.0,
+       "dirY": 0.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l6",
+      "isConstruction": false,
+      "startPointId": "l6.start",
+      "endPointId": "l6.end",
+      "startParam": 0.0,
+      "endParam": 0.04,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.0,
+       "pntY": 0.04,
+       "dirX": 0.0,
+       "dirY": -1.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurve-4",
+      "entityId": "c1",
+      "centerId": "c1.center",
+      "isConstruction": false,
+      "geometry": {
+       "btType": "BTCurveGeometryCircle-115",
+       "radius": 0.003,
+       "xCenter": 0.04,
+       "yCenter": 0.004,
+       "xDir": 1.0,
+       "yDir": 0.0,
+       "clockwise": false
+      }
+     }
+    ],
+    "constraints": [
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "COINCIDENT",
+      "entityId": "k1",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l1.end"
+       },
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localSecond",
+        "value": "l2.start"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "COINCIDENT",
+      "entityId": "k2",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l2.end"
+       },
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localSecond",
+        "value": "l3.start"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "COINCIDENT",
+      "entityId": "k3",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l3.end"
+       },
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localSecond",
+        "value": "l4.start"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "COINCIDENT",
+      "entityId": "k4",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l4.end"
+       },
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localSecond",
+        "value": "l5.start"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "COINCIDENT",
+      "entityId": "k5",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l5.end"
+       },
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localSecond",
+        "value": "l6.start"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "COINCIDENT",
+      "entityId": "k6",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l6.end"
+       },
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localSecond",
+        "value": "l1.start"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "COINCIDENT",
+      "entityId": "k7",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l1.start"
+       },
+       {
+        "btType": "BTMParameterQueryList-148",
+        "parameterId": "externalSecond",
+        "queries": [
+         {
+          "btType": "BTMIndividualQuery-138",
+          "queryString": "query=qCreatedBy(makeId(\"Origin\"), EntityType.VERTEX);"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "HORIZONTAL",
+      "entityId": "h1",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l1"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "HORIZONTAL",
+      "entityId": "h2",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l3"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "HORIZONTAL",
+      "entityId": "h3",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l5"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "VERTICAL",
+      "entityId": "v1",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l2"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "VERTICAL",
+      "entityId": "v2",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l4"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "VERTICAL",
+      "entityId": "v3",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l6"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "LENGTH",
+      "entityId": "d1",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l1"
+       },
+       {
+        "btType": "BTMParameterQuantity-147",
+        "parameterId": "length",
+        "expression": "#width"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "LENGTH",
+      "entityId": "d2",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l6"
+       },
+       {
+        "btType": "BTMParameterQuantity-147",
+        "parameterId": "length",
+        "expression": "#height"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "DISTANCE",
+      "entityId": "d3",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l1"
+       },
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localSecond",
+        "value": "l3"
+       },
+       {
+        "btType": "BTMParameterEnum-145",
+        "parameterId": "direction",
+        "enumName": "DimensionDirection",
+        "value": "MINIMUM"
+       },
+       {
+        "btType": "BTMParameterQuantity-147",
+        "parameterId": "length",
+        "expression": "#wall"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "DISTANCE",
+      "entityId": "d4",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "l6"
+       },
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localSecond",
+        "value": "l4"
+       },
+       {
+        "btType": "BTMParameterEnum-145",
+        "parameterId": "direction",
+        "enumName": "DimensionDirection",
+        "value": "MINIMUM"
+       },
+       {
+        "btType": "BTMParameterQuantity-147",
+        "parameterId": "length",
+        "expression": "#wall"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "DIAMETER",
+      "entityId": "d5",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "c1"
+       },
+       {
+        "btType": "BTMParameterQuantity-147",
+        "parameterId": "length",
+        "expression": "#holeDiameter"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "DISTANCE",
+      "entityId": "d6",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "c1.center"
+       },
+       {
+        "btType": "BTMParameterQueryList-148",
+        "parameterId": "externalSecond",
+        "queries": [
+         {
+          "btType": "BTMIndividualQuery-138",
+          "queryString": "query=qCreatedBy(makeId(\"Origin\"), EntityType.VERTEX);"
+         }
+        ]
+       },
+       {
+        "btType": "BTMParameterEnum-145",
+        "parameterId": "direction",
+        "enumName": "DimensionDirection",
+        "value": "HORIZONTAL"
+       },
+       {
+        "btType": "BTMParameterQuantity-147",
+        "parameterId": "length",
+        "expression": "#width - 20 mm"
+       }
+      ]
+     },
+     {
+      "btType": "BTMSketchConstraint-2",
+      "constraintType": "DISTANCE",
+      "entityId": "m1",
+      "parameters": [
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localFirst",
+        "value": "c1.center"
+       },
+       {
+        "btType": "BTMParameterString-149",
+        "parameterId": "localSecond",
+        "value": "l1"
+       },
+       {
+        "btType": "BTMParameterEnum-145",
+        "parameterId": "direction",
+        "enumName": "DimensionDirection",
+        "value": "MINIMUM"
+       },
+       {
+        "btType": "BTMParameterQuantity-147",
+        "parameterId": "length",
+        "expression": "#wall / 2"
+       }
+      ]
+     }
+    ]
+   },
+   "withoutDims": {
+    "btType": "BTMSketch-151",
+    "featureType": "newSketch",
+    "name": "Profile",
+    "parameters": [
+     {
+      "btType": "BTMParameterQueryList-148",
+      "parameterId": "sketchPlane",
+      "queries": [
+       {
+        "btType": "BTMIndividualQuery-138",
+        "queryString": "query=qCreatedBy(makeId(\"Top\"), EntityType.FACE);"
+       }
+      ]
+     }
+    ],
+    "entities": [
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l1",
+      "isConstruction": false,
+      "startPointId": "l1.start",
+      "endPointId": "l1.end",
+      "startParam": 0.0,
+      "endParam": 0.06,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.0,
+       "pntY": 0.0,
+       "dirX": 1.0,
+       "dirY": 0.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l2",
+      "isConstruction": false,
+      "startPointId": "l2.start",
+      "endPointId": "l2.end",
+      "startParam": 0.0,
+      "endParam": 0.008,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.06,
+       "pntY": 0.0,
+       "dirX": 0.0,
+       "dirY": 1.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l3",
+      "isConstruction": false,
+      "startPointId": "l3.start",
+      "endPointId": "l3.end",
+      "startParam": 0.0,
+      "endParam": 0.052,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.06,
+       "pntY": 0.008,
+       "dirX": -1.0,
+       "dirY": 0.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l4",
+      "isConstruction": false,
+      "startPointId": "l4.start",
+      "endPointId": "l4.end",
+      "startParam": 0.0,
+      "endParam": 0.032,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.008,
+       "pntY": 0.008,
+       "dirX": 0.0,
+       "dirY": 1.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l5",
+      "isConstruction": false,
+      "startPointId": "l5.start",
+      "endPointId": "l5.end",
+      "startParam": 0.0,
+      "endParam": 0.008,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.008,
+       "pntY": 0.04,
+       "dirX": -1.0,
+       "dirY": 0.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurveSegment-155",
+      "entityId": "l6",
+      "isConstruction": false,
+      "startPointId": "l6.start",
+      "endPointId": "l6.end",
+      "startParam": 0.0,
+      "endParam": 0.04,
+      "geometry": {
+       "btType": "BTCurveGeometryLine-117",
+       "pntX": 0.0,
+       "pntY": 0.04,
+       "dirX": 0.0,
+       "dirY": -1.0
+      }
+     },
+     {
+      "btType": "BTMSketchCurve-4",
+      "entityId": "c1",
+      "centerId": "c1.center",
+      "isConstruction": false,
+      "geometry": {
+       "btType": "BTCurveGeometryCircle-115",
+       "radius": 0.003,
+       "xCenter": 0.04,
+       "yCenter": 0.004,
+       "xDir": 1.0,
+       "yDir": 0.0,
+       "clockwise": false
+      }
+     }
+    ],
+    "constraints": []
+   },
+   "face": null
+  },
+  {
+   "name": "Bracket",
+   "type": "extrude",
+   "line": 47,
+   "feature": {
+    "btType": "BTMFeature-134",
+    "featureType": "extrude",
+    "name": "Bracket",
+    "parameters": [
+     {
+      "btType": "BTMParameterEnum-145",
+      "enumName": "OperationDomain",
+      "value": "MODEL",
+      "parameterId": "domain"
+     },
+     {
+      "btType": "BTMParameterEnum-145",
+      "enumName": "ExtendedToolBodyType",
+      "value": "SOLID",
+      "parameterId": "bodyType"
+     },
+     {
+      "btType": "BTMParameterEnum-145",
+      "enumName": "NewBodyOperationType",
+      "value": "NEW",
+      "parameterId": "operationType"
+     },
+     {
+      "btType": "BTMParameterEnum-145",
+      "enumName": "NewSurfaceOperationType",
+      "value": "NEW",
+      "parameterId": "surfaceOperationType"
+     },
+     {
+      "btType": "BTMParameterEnum-145",
+      "enumName": "FlatOperationType",
+      "value": "REMOVE",
+      "parameterId": "flatOperationType"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "parameterId": "entities",
+      "queries": [
+       {
+        "btType": "BTMIndividualQuery-138",
+        "queryString": "query=qSketchRegion(makeId(\"{{fid:Profile}}\"), true);"
+       }
+      ]
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "surfaceEntities"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "wallShape"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "midplane"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "thickness1",
+      "expression": "5 mm"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "flipWall"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "thickness2",
+      "expression": "0 mm"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "thickness",
+      "expression": "5 mm"
+     },
+     {
+      "btType": "BTMParameterEnum-145",
+      "parameterId": "endBound",
+      "enumName": "BoundingType",
+      "value": "BLIND"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "oppositeDirection"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "depth",
+      "expression": "#thickness"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "endBoundEntityFace"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "endBoundEntityBody"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "endBoundEntityVertex"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "hasOffset"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "offsetDistance",
+      "expression": "25 mm"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "offsetOppositeDirection"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "hasExtrudeDirection"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "extrudeDirection"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "startOffset"
+     },
+     {
+      "btType": "BTMParameterEnum-145",
+      "enumName": "StartOffsetType",
+      "value": "BLIND",
+      "parameterId": "startOffsetBound"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "startOffsetDistance",
+      "expression": "25 mm"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "startOffsetOppositeDirection"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "startOffsetEntity"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "symmetric"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "hasDraft"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "draftAngle",
+      "expression": "3 deg"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "draftPullDirection"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "hasSecondDirection"
+     },
+     {
+      "btType": "BTMParameterEnum-145",
+      "enumName": "BoundingType",
+      "value": "BLIND",
+      "parameterId": "secondDirectionBound"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": true,
+      "parameterId": "secondDirectionOppositeDirection"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "secondDirectionDepth",
+      "expression": "25 mm"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "secondDirectionBoundEntityFace"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "secondDirectionBoundEntityBody"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "secondDirectionBoundEntityVertex"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "hasSecondDirectionOffset"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "secondDirectionOffsetDistance",
+      "expression": "25 mm"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "secondDirectionOffsetOppositeDirection"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "hasSecondDirectionDraft"
+     },
+     {
+      "btType": "BTMParameterQuantity-147",
+      "parameterId": "secondDirectionDraftAngle",
+      "expression": "3 deg"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "secondDirectionDraftPullDirection"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": false,
+      "parameterId": "defaultScope"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "booleanScope"
+     },
+     {
+      "btType": "BTMParameterBoolean-144",
+      "value": true,
+      "parameterId": "defaultSurfaceScope"
+     },
+     {
+      "btType": "BTMParameterQueryList-148",
+      "queries": [],
+      "filter": null,
+      "parameterId": "booleanSurfaceScope"
+     }
+    ]
+   },
+   "withoutDims": null,
+   "face": null
+  }
+ ],
+ "local": {
+  "parts": 1,
+  "volume_mm3": 7077.2567,
+  "area_mm2": 3603.9469,
+  "bbox_mm": [
+   0.0,
+   0.0,
+   0.0,
+   60.0,
+   40.0,
+   10.0
+  ]
+ }
+}

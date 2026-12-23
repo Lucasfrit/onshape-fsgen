@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>fsgen: import feature tree</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="drop">
+    <h1>Import feature tree</h1>
+    <p class="lead">Adds a part made with fsgen to this Part Studio as normal, editable features.</p>
+
+    <p id="context" class="notice" hidden></p>
+
+    <section>
+      <div class="row">
+        <span id="auth-status" class="muted">Not signed in.</span>
+        <button id="signin" type="button">Sign in with Onshape</button>
+      </div>
+      <p class="hint" id="signin-hint">Nothing happens? <a href="#" id="signin-popup">Sign in in a new window</a>.</p>
+    </section>
+
+    <section>
+      <div class="row">
+        <span id="file-status" class="muted">No part file chosen.</span>
+        <label class="button" for="file">Choose file<input id="file" type="file" accept=".json,application/json"></label>
+      </div>
+      <p class="hint" id="sample-hint">No file at hand? <a href="#" id="sample">Try a sample part</a>.</p>
+      <div id="summary" hidden></div>
+      <ul id="messages" class="messages"></ul>
+    </section>
+
+    <section>
+      <button id="insert" type="button" class="primary" disabled>Add features</button>
+      <p id="insert-hint" class="hint"></p>
+      <div id="progress" hidden>
+        <div class="bar"><div id="bar-fill"></div></div>
+        <p id="progress-text" class="muted" aria-live="polite"></p>
+      </div>
+      <ol id="features" class="features"></ol>
+      <div id="result" aria-live="polite"></div>
+    </section>
+
+    <footer class="muted">
+      <a href="help.html" target="_blank" rel="noopener">Help</a> ·
+      <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> ·
+      <a href="terms.html" target="_blank" rel="noopener">Terms</a>
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

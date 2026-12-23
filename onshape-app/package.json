@@ -1,0 +1,13 @@
+{
+  "name": "fsgen-onshape-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Onshape app that inserts an fsgen feature bundle as a native feature tree",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "serve:fake": "node test/dev-server.mjs",
+    "deploy": "wrangler deploy"
+  }
+}
