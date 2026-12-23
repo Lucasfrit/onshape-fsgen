@@ -71,6 +71,7 @@
    "name": "Profile sketch",
    "line": 18,
    "plane": "Front",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {
@@ -383,6 +384,7 @@
    "name": "Bolt hole sketch",
    "line": 31,
    "plane": "Top",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {

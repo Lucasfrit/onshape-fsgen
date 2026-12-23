@@ -50,6 +50,7 @@
    "name": "Box sketch",
    "line": 18,
    "plane": "Top",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {
@@ -235,6 +236,7 @@
    "name": "Pocket sketch",
    "line": 24,
    "plane": "Floor plane",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {
@@ -408,6 +410,7 @@
    "name": "Lid sketch",
    "line": 33,
    "plane": "Top",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {
@@ -582,6 +585,7 @@
    "name": "Lip sketch",
    "line": 41,
    "plane": "Top",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {

@@ -156,8 +156,8 @@ a script. `tests/test_tree.py` checks that script → tree → script builds the
 `tests/trees/` holds golden trees.
 
 Covered: variables, offset planes, sketches on Top/Front/Right and on offset planes, extrudes (BLIND / THROUGH_ALL,
-symmetric, second direction, scope), revolves, fillets, equal-offset chamfers, and feature mirrors and linear /
-circular feature patterns. At the first other feature the tree stops (`stoppedAt`: name, type, script line, reason); the features before it are
+symmetric, second direction, scope), revolves, fillets, equal-offset chamfers, shells, sketches on part faces, and
+feature mirrors and linear / circular feature patterns. At the first other feature the tree stops (`stoppedAt`: name, type, script line, reason); the features before it are
 in the file.
 
 ```json
@@ -183,6 +183,12 @@ in the file.
   sketch's `plane` is Top/Front/Right or the name of a plane feature; an offset plane has its base plane's frame,
   with the origin projected onto it.
 - Plane: `{type: "plane", name, base, offset, oppositeDirection}`; `base` is Top/Front/Right or an earlier plane.
+- A sketch on a part face has `plane` `"face"` and `face` = `{query, point, origin, normal, x, y}`: the script's face
+  query, a world point (mm) inside the face, and fsgen's frame on it (origin = the world origin projected onto the
+  face, `x`/`y` world axes; see "face sketch coordinates" in `fsgen spec`). Coordinates and dimensions to `"origin"`
+  are in that frame. Other sketches have `face` null.
+- Shell: `faces` `{query, picks}` (one `{point, surface}` per removed face, a world point inside it), `thickness`,
+  `oppositeDirection` (false: hollow inward).
 - Entities: `line` (start, end), `circle` (center, radius), `arc` (start, mid, end, center, radius; start/end as the
   script wrote them), `point` (position); `construction`; `of` = the skRectangle/skPolyline/skRegularPolygon a
   segment came from (ids `r.bottom` …, `p.0` …).

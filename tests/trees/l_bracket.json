@@ -50,6 +50,7 @@
    "name": "Profile sketch",
    "line": 15,
    "plane": "Front",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {
@@ -312,6 +313,7 @@
    "name": "Base hole sketch",
    "line": 30,
    "plane": "Top",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {
@@ -378,6 +380,7 @@
    "name": "Upright hole sketch",
    "line": 41,
    "plane": "Right",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {

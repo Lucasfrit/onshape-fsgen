@@ -1,0 +1,702 @@
+{
+ "format": "fsgen-tree/1",
+ "name": "enclosure",
+ "fsgenVersion": "0.2.0",
+ "script": "enclosure.fs",
+ "units": {
+  "length": "mm",
+  "angle": "deg"
+ },
+ "variables": [
+  {
+   "name": "length",
+   "type": "LENGTH",
+   "expression": "90 mm",
+   "value": 90.0,
+   "description": ""
+  },
+  {
+   "name": "width",
+   "type": "LENGTH",
+   "expression": "60 mm",
+   "value": 60.0,
+   "description": ""
+  },
+  {
+   "name": "height",
+   "type": "LENGTH",
+   "expression": "30 mm",
+   "value": 30.0,
+   "description": ""
+  },
+  {
+   "name": "wall",
+   "type": "LENGTH",
+   "expression": "2 mm",
+   "value": 2.0,
+   "description": ""
+  },
+  {
+   "name": "cornerRadius",
+   "type": "LENGTH",
+   "expression": "6 mm",
+   "value": 6.0,
+   "description": ""
+  },
+  {
+   "name": "bossDiameter",
+   "type": "LENGTH",
+   "expression": "7 mm",
+   "value": 7.0,
+   "description": ""
+  },
+  {
+   "name": "bossHole",
+   "type": "LENGTH",
+   "expression": "2.5 mm",
+   "value": 2.5,
+   "description": ""
+  },
+  {
+   "name": "bossInset",
+   "type": "LENGTH",
+   "expression": "8 mm",
+   "value": 8.0,
+   "description": ""
+  }
+ ],
+ "features": [
+  {
+   "type": "sketch",
+   "name": "Box sketch",
+   "line": 17,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "outline.bottom",
+     "kind": "line",
+     "start": [
+      -45.0,
+      -30.0
+     ],
+     "end": [
+      45.0,
+      -30.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.right",
+     "kind": "line",
+     "start": [
+      45.0,
+      -30.0
+     ],
+     "end": [
+      45.0,
+      30.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.top",
+     "kind": "line",
+     "start": [
+      45.0,
+      30.0
+     ],
+     "end": [
+      -45.0,
+      30.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.left",
+     "kind": "line",
+     "start": [
+      -45.0,
+      30.0
+     ],
+     "end": [
+      -45.0,
+      -30.0
+     ],
+     "construction": false,
+     "of": "outline"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_outline_bottom_start_outline_left_end",
+     "type": "COINCIDENT",
+     "first": "outline.bottom.start",
+     "second": "outline.left.end"
+    },
+    {
+     "id": "co_outline_bottom_end_outline_right_start",
+     "type": "COINCIDENT",
+     "first": "outline.bottom.end",
+     "second": "outline.right.start"
+    },
+    {
+     "id": "co_outline_right_end_outline_top_start",
+     "type": "COINCIDENT",
+     "first": "outline.right.end",
+     "second": "outline.top.start"
+    },
+    {
+     "id": "co_outline_top_end_outline_left_start",
+     "type": "COINCIDENT",
+     "first": "outline.top.end",
+     "second": "outline.left.start"
+    },
+    {
+     "id": "h_outline_bottom",
+     "type": "HORIZONTAL",
+     "first": "outline.bottom"
+    },
+    {
+     "id": "h_outline_top",
+     "type": "HORIZONTAL",
+     "first": "outline.top"
+    },
+    {
+     "id": "v_outline_right",
+     "type": "VERTICAL",
+     "first": "outline.right"
+    },
+    {
+     "id": "v_outline_left",
+     "type": "VERTICAL",
+     "first": "outline.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "outline.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#length / 2 - (-#length / 2)",
+      "value": 90.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "outline.right.start",
+     "second": "outline.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#width / 2 - (-#width / 2)",
+      "value": 60.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#length / 2)",
+      "value": 45.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#width / 2)",
+      "value": 30.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Box",
+   "line": 20,
+   "sketch": "Box sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#height",
+    "value": 30.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": null
+  },
+  {
+   "type": "fillet",
+   "name": "Corner rounds",
+   "line": 21,
+   "edges": {
+    "query": "qParallelEdges(qCreatedBy(id + \"Box\", EntityType.EDGE), vector(0.0, 0.0, 1.0))",
+    "picks": [
+     {
+      "point": [
+       -45.0,
+       -30.0,
+       15.0
+      ],
+      "curve": "line"
+     },
+     {
+      "point": [
+       45.0,
+       -30.0,
+       15.0
+      ],
+      "curve": "line"
+     },
+     {
+      "point": [
+       45.0,
+       30.0,
+       15.0
+      ],
+      "curve": "line"
+     },
+     {
+      "point": [
+       -45.0,
+       30.0,
+       15.0
+      ],
+      "curve": "line"
+     }
+    ]
+   },
+   "radius": {
+    "expression": "#cornerRadius",
+    "value": 6.0
+   },
+   "tangentPropagation": true
+  },
+  {
+   "type": "shell",
+   "name": "Shell",
+   "line": 25,
+   "faces": {
+    "query": "qCoincidesWithPlane(qCreatedBy(id + \"Box\", EntityType.FACE), plane(vector(0.0, 0.0, 30.0) * millimeter, vector(0.0, 0.0, 1.0), vector(1.0, 0.0, 0.0)))",
+    "picks": [
+     {
+      "point": [
+       0.0,
+       0.0,
+       30.0
+      ],
+      "surface": "plane"
+     }
+    ]
+   },
+   "thickness": {
+    "expression": "#wall",
+    "value": 2.0
+   },
+   "oppositeDirection": false
+  },
+  {
+   "type": "plane",
+   "name": "Floor plane",
+   "line": 30,
+   "base": "Top",
+   "offset": {
+    "expression": "#wall",
+    "value": 2.0
+   },
+   "oppositeDirection": false
+  },
+  {
+   "type": "sketch",
+   "name": "Boss sketch",
+   "line": 31,
+   "plane": "Floor plane",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "bossLF",
+     "kind": "circle",
+     "center": [
+      -37.0,
+      -22.0
+     ],
+     "radius": 3.5,
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "holeLF",
+     "kind": "circle",
+     "center": [
+      -37.0,
+      -22.0
+     ],
+     "radius": 1.25,
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "bossLB",
+     "kind": "circle",
+     "center": [
+      -37.0,
+      22.0
+     ],
+     "radius": 3.5,
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "holeLB",
+     "kind": "circle",
+     "center": [
+      -37.0,
+      22.0
+     ],
+     "radius": 1.25,
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "bossRF",
+     "kind": "circle",
+     "center": [
+      37.0,
+      -22.0
+     ],
+     "radius": 3.5,
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "holeRF",
+     "kind": "circle",
+     "center": [
+      37.0,
+      -22.0
+     ],
+     "radius": 1.25,
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "bossRB",
+     "kind": "circle",
+     "center": [
+      37.0,
+      22.0
+     ],
+     "radius": 3.5,
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "holeRB",
+     "kind": "circle",
+     "center": [
+      37.0,
+      22.0
+     ],
+     "radius": 1.25,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_bossLF_center_holeLF_center",
+     "type": "COINCIDENT",
+     "first": "bossLF.center",
+     "second": "holeLF.center"
+    },
+    {
+     "id": "co_bossLB_center_holeLB_center",
+     "type": "COINCIDENT",
+     "first": "bossLB.center",
+     "second": "holeLB.center"
+    },
+    {
+     "id": "co_bossRF_center_holeRF_center",
+     "type": "COINCIDENT",
+     "first": "bossRF.center",
+     "second": "holeRF.center"
+    },
+    {
+     "id": "co_bossRB_center_holeRB_center",
+     "type": "COINCIDENT",
+     "first": "bossRB.center",
+     "second": "holeRB.center"
+    },
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "bossLF",
+     "value": {
+      "expression": "2 * (#bossDiameter / 2)",
+      "value": 7.0
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "bossLF.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-1 * (#length / 2 - #bossInset))",
+      "value": 37.0
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "DISTANCE",
+     "first": "bossLF.center",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-1 * (#width / 2 - #bossInset))",
+      "value": 22.0
+     }
+    },
+    {
+     "id": "dim2",
+     "type": "DIAMETER",
+     "first": "holeLF",
+     "value": {
+      "expression": "2 * (#bossHole / 2)",
+      "value": 2.5
+     }
+    },
+    {
+     "id": "dim4",
+     "type": "DIAMETER",
+     "first": "bossLB",
+     "value": {
+      "expression": "2 * (#bossDiameter / 2)",
+      "value": 7.0
+     }
+    },
+    {
+     "id": "pos5x",
+     "type": "DISTANCE",
+     "first": "bossLB.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-1 * (#length / 2 - #bossInset))",
+      "value": 37.0
+     }
+    },
+    {
+     "id": "pos5y",
+     "type": "DISTANCE",
+     "first": "bossLB.center",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "1 * (#width / 2 - #bossInset)",
+      "value": 22.0
+     }
+    },
+    {
+     "id": "dim6",
+     "type": "DIAMETER",
+     "first": "holeLB",
+     "value": {
+      "expression": "2 * (#bossHole / 2)",
+      "value": 2.5
+     }
+    },
+    {
+     "id": "dim8",
+     "type": "DIAMETER",
+     "first": "bossRF",
+     "value": {
+      "expression": "2 * (#bossDiameter / 2)",
+      "value": 7.0
+     }
+    },
+    {
+     "id": "pos9x",
+     "type": "DISTANCE",
+     "first": "bossRF.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "1 * (#length / 2 - #bossInset)",
+      "value": 37.0
+     }
+    },
+    {
+     "id": "pos9y",
+     "type": "DISTANCE",
+     "first": "bossRF.center",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-1 * (#width / 2 - #bossInset))",
+      "value": 22.0
+     }
+    },
+    {
+     "id": "dim10",
+     "type": "DIAMETER",
+     "first": "holeRF",
+     "value": {
+      "expression": "2 * (#bossHole / 2)",
+      "value": 2.5
+     }
+    },
+    {
+     "id": "dim12",
+     "type": "DIAMETER",
+     "first": "bossRB",
+     "value": {
+      "expression": "2 * (#bossDiameter / 2)",
+      "value": 7.0
+     }
+    },
+    {
+     "id": "pos13x",
+     "type": "DISTANCE",
+     "first": "bossRB.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "1 * (#length / 2 - #bossInset)",
+      "value": 37.0
+     }
+    },
+    {
+     "id": "pos13y",
+     "type": "DISTANCE",
+     "first": "bossRB.center",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "1 * (#width / 2 - #bossInset)",
+      "value": 22.0
+     }
+    },
+    {
+     "id": "dim14",
+     "type": "DIAMETER",
+     "first": "holeRB",
+     "value": {
+      "expression": "2 * (#bossHole / 2)",
+      "value": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Bosses",
+   "line": 42,
+   "sketch": "Boss sketch",
+   "regions": {
+    "kind": "outer"
+   },
+   "operation": "ADD",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#height - #wall - 2 mm",
+    "value": 26.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Box"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Cable sketch",
+   "line": 51,
+   "plane": "Front",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "cable",
+     "kind": "circle",
+     "center": [
+      0.0,
+      15.0
+     ],
+     "radius": 4.0,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "cable",
+     "value": {
+      "expression": "8 mm",
+      "value": 8.0
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "VERTICAL",
+     "first": "cable.center",
+     "second": "origin"
+    },
+    {
+     "id": "pos1y",
+     "type": "DISTANCE",
+     "first": "cable.center",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#height / 2",
+      "value": 15.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Cable hole",
+   "line": 54,
+   "sketch": "Cable sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#width / 2 + 1 mm",
+    "value": 31.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Box"
+   ],
+   "secondDirection": null
+  }
+ ],
+ "stoppedAt": null
+}

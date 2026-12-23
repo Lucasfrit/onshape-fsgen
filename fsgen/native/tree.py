@@ -7,7 +7,7 @@ script; the tests check that the round trip builds the same part.
 
 Covered: variables, sketches on Top/Front/Right, extrudes (BLIND / THROUGH_ALL, symmetric, second direction,
 scopes), revolves, fillets, equal-offset chamfers, offset planes (and sketches on them), and feature mirrors and
-linear/circular feature patterns. Edges and axes are given both as the script's query and as
+linear/circular feature patterns, shells and sketches on part faces. Edges and axes are given both as the script's query and as
 world-space picks from the local build, so a program without Onshape's queries can find them. The first other
 feature stops the tree (`stoppedAt`); the features before it are still written.
 """
@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import ast
 import json
+
+import numpy as np
 import math
 import operator
 import re
@@ -31,6 +33,7 @@ REVOLVE_KEYS = {"entities", "axis", "fullRevolve", "angle", "symmetric", "opposi
                 "defaultScope", "booleanScope", "bodyType"}
 FILLET_KEYS = {"entities", "radius", "tangentPropagation", "filletType"}
 CHAMFER_KEYS = {"entities", "width", "chamferType", "tangentPropagation"}
+SHELL_KEYS = {"entities", "thickness", "oppositeDirection"}
 PLANE_KEYS = {"entities", "cplaneType", "offset", "oppositeDirection"}
 PATTERN_KEYS = {"patternType", "instanceFunction", "mirrorPlane", "directionOne", "distance", "instanceCount",
                 "oppositeDirection", "axis", "angle", "equalSpace", "fullFeaturePattern"}
@@ -152,6 +155,26 @@ def script_query(q: QText) -> str:
     return re.sub(r'makeId\("@@(.+?)@@"\)', lambda m: f"id + {json.dumps(m.group(1))}", q.text)
 
 
+def _face_point(face) -> list[float]:
+    """A world point (mm) inside `face`: the middle of its parameter range, else the first inside point of a grid."""
+    from OCP.BRepClass import BRepClass_FaceClassifier
+    from OCP.BRepTools import BRepTools
+    from OCP.gp import gp_Pnt2d
+    from OCP.TopAbs import TopAbs_IN
+
+    from ..fslite import geom as G
+    f = G.TopoDS.Face(face)
+    u0, u1, v0, v1 = BRepTools.UVBounds_s(f)
+    surf = G.BRepAdaptor_Surface(f)
+    for i, j in [(1, 1)] + [(a, b) for a in range(1, 8) for b in range(1, 8)]:
+        n = 2 if (i, j) == (1, 1) else 8
+        u, v = u0 + (u1 - u0) * i / n, v0 + (v1 - v0) * j / n
+        if BRepClass_FaceClassifier(f, gp_Pnt2d(u, v), 1e-7).State() == TopAbs_IN:
+            p = surf.Value(u, v)
+            return _mm([p.X(), p.Y(), p.Z()])
+    raise _Stop("no point inside one of its faces was found")
+
+
 def _local_picks(tr: TraceResult):
     """Run the local build and record, per fillet/chamfer, a point on each edge it rounds (world mm, the middle of
     the edge, on the part as it is just before the feature), and per revolve its axis line."""
@@ -164,6 +187,7 @@ def _local_picks(tr: TraceResult):
             self.picks: dict[str, list] = {}
             self.axes: dict[str, dict] = {}
             self.frames: dict[str, dict] = {}  # mirror plane / pattern direction, world
+            self.faces: dict[str, dict] = {}  # sketches on part faces: the face and fsgen's frame on it
 
         def _frame(self, rec):
             p, what = rec.params, f"{rec.feature_type} \"{rec.name}\""
@@ -198,6 +222,26 @@ def _local_picks(tr: TraceResult):
                     pt = c.Value((c.FirstParameter() + c.LastParameter()) / 2)
                     picks.append({"point": _mm([pt.X(), pt.Y(), pt.Z()]), "curve": G.edge_geom(e).lower()})
             self.picks[rec.name] = picks
+
+        def f_shell(self, rec):
+            from ..fslite import geom as G
+            faces = [e.shape for e in self.query(rec.params["entities"]) if e.kind == "FACE" and e.body is not None]
+            self.picks[rec.name] = [{"point": _face_point(f), "surface": G.face_geom(f).lower()} for f in faces]
+            super().f_shell(rec)
+
+        def f_newSketch(self, rec):
+            super().f_newSketch(rec)
+            sk = rec.sketch
+            if sk.origin_base is None and rec.name in self.sketch_planes:
+                from ..fslite import geom as G
+                from .script import face_sketch_frame
+                pl = self.sketch_planes[rec.name]
+                origin, x, y = face_sketch_frame(np.asarray(pl.origin, float), np.asarray(pl.normal, float))
+                faces = [e.shape for e in self.query(sk.plane) if e.kind == "FACE"]
+                self.faces[rec.name] = {
+                    "point": _face_point(faces[0]) if faces else None, "origin": _mm(origin),
+                    "normal": [round(float(c), 12) + 0.0 for c in pl.normal],
+                    "x": [round(float(c), 12) + 0.0 for c in x], "y": [round(float(c), 12) + 0.0 for c in y]}
 
         def f_fillet(self, rec):
             self._record(rec)
@@ -241,12 +285,15 @@ class TreeWriter:
 
     def sketch(self, rec: FeatureRec) -> dict:
         sk = rec.sketch
-        plane = sk.plane_name
+        plane, face = sk.plane_name, None
         if plane not in DEFAULT_PLANES:
             m = re.fullmatch(r'qCreatedBy\((.+?), EntityType\.FACE\)', sk.plane.text)
             plane = _ref_name(m.group(1)) if m else None
             if plane not in self.planes:
-                raise _Stop("sketches on part faces are not covered yet")
+                face = (self.local.faces if self.local else {}).get(rec.name)
+                if face is None or face["point"] is None:
+                    raise _Stop("its face could not be found in the local build")
+                plane, face = "face", {"query": script_query(sk.plane), **face}
         ents = []
         for e in sk.entities:
             g = e.geom
@@ -265,7 +312,10 @@ class TreeWriter:
             base.update(construction=e.construction, of=e.parent)
             ents.append(base)
         cons, used = [], set()
-        for c in sketch_json(sk, {})["constraints"]:  # what a push sends: the script's own, or fsgen's
+        # what a push sends: the script's own, or fsgen's; a face sketch as if Onshape's frame were fsgen's, so its
+        # dimensions run from the projected origin like on a default plane
+        frame = (np.eye(2), np.zeros(2)) if face else None
+        for c in sketch_json(sk, {}, frame=frame)["constraints"]:
             p = {q["parameterId"]: q for q in c["parameters"]}
             cid = re.sub(r"\W", "_", c["entityId"])
             while cid in used:
@@ -284,7 +334,7 @@ class TreeWriter:
                 out["value"] = self.quantity(p["angle"]["expression"], "ANGLE")
             cons.append(out)
         self.sketches.add(rec.name)
-        return {"type": "sketch", "name": rec.name, "line": rec.line, "plane": plane,
+        return {"type": "sketch", "name": rec.name, "line": rec.line, "plane": plane, "face": face,
                 "constraintsFrom": "script" if sk.constraints else "fsgen", "entities": ents, "constraints": cons}
 
     def extrude(self, rec: FeatureRec) -> dict:
@@ -371,6 +421,19 @@ class TreeWriter:
                 "width": self.quantity(expr_of(p.get("width", Q(0.005, (1, 0)))), "LENGTH"),
                 "tangentPropagation": bool(p.get("tangentPropagation", True))}
 
+    def shell(self, rec: FeatureRec) -> dict:
+        p = rec.params
+        extra = set(p) - SHELL_KEYS
+        if extra:
+            raise _Stop(f"shell options {sorted(extra)} are not covered yet")
+        picks = (self.local.picks if self.local else {}).get(rec.name)
+        if not picks:
+            raise _Stop("its faces could not be found in the local build")
+        return {"type": "shell", "name": rec.name, "line": rec.line,
+                "faces": {"query": script_query(p["entities"]), "picks": picks},
+                "thickness": self.quantity(expr_of(p.get("thickness", Q(0.0025, (1, 0)))), "LENGTH"),
+                "oppositeDirection": bool(p.get("oppositeDirection", False))}
+
     def plane(self, rec: FeatureRec) -> dict:
         p = rec.params
         extra = set(p) - PLANE_KEYS
@@ -431,7 +494,7 @@ class TreeWriter:
             try:
                 if rec.feature_type == "newSketch":
                     f = self.sketch(rec)
-                elif rec.feature_type in ("extrude", "revolve", "fillet", "chamfer"):
+                elif rec.feature_type in ("extrude", "revolve", "fillet", "chamfer", "shell"):
                     f = getattr(self, rec.feature_type)(rec)
                 elif rec.feature_type == "cPlane":
                     f = self.plane(rec)
@@ -519,7 +582,8 @@ def from_tree(tree: dict) -> str:
         name = json.dumps(f["name"])
         if f["type"] == "sketch":
             var = f"sketch{i}"
-            out.append(f'    var {var} = newSketch(context, id + {name}, {{ "sketchPlane" : {_plane_fs(f["plane"])} }});')
+            sp = _query_fs(f["face"]["query"]) if f["plane"] == "face" else _plane_fs(f["plane"])
+            out.append(f'    var {var} = newSketch(context, id + {name}, {{ "sketchPlane" : {sp} }});')
             for e in f["entities"]:
                 eid = json.dumps(e["id"].replace(".", "_"))
                 c = ', "construction" : true' if e.get("construction") else ""
@@ -568,6 +632,11 @@ def from_tree(tree: dict) -> str:
                     m.append(f'"secondDirectionDepth" : {fs_expr(s2["depth"]["expression"])}')
             m += _scope_fs(f)
             out.append(f'    extrude(context, id + {name}, {{ {", ".join(m)} }});')
+        elif f["type"] == "shell":
+            m = [f'"entities" : {_query_fs(f["faces"]["query"])}', f'"thickness" : {fs_expr(f["thickness"]["expression"])}']
+            if f.get("oppositeDirection"):
+                m.append('"oppositeDirection" : true')
+            out.append(f'    shell(context, id + {name}, {{ {", ".join(m)} }});')
         elif f["type"] == "plane":
             m = [f'"entities" : {_plane_fs(f["base"])}', f'"offset" : {fs_expr(f["offset"]["expression"])}']
             if f.get("oppositeDirection"):

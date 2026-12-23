@@ -1,0 +1,924 @@
+{
+ "format": "fsgen-tree/1",
+ "name": "face_sketches",
+ "fsgenVersion": "0.2.0",
+ "script": "face_sketches.fs",
+ "units": {
+  "length": "mm",
+  "angle": "deg"
+ },
+ "variables": [
+  {
+   "name": "width",
+   "type": "LENGTH",
+   "expression": "40 mm",
+   "value": 40.0,
+   "description": ""
+  },
+  {
+   "name": "plateThickness",
+   "type": "LENGTH",
+   "expression": "4 mm",
+   "value": 4.0,
+   "description": ""
+  },
+  {
+   "name": "pocketOffset",
+   "type": "LENGTH",
+   "expression": "8 mm",
+   "value": 8.0,
+   "description": ""
+  },
+  {
+   "name": "holeDia",
+   "type": "LENGTH",
+   "expression": "6 mm",
+   "value": 6.0,
+   "description": ""
+  }
+ ],
+ "features": [
+  {
+   "type": "sketch",
+   "name": "Base sketch",
+   "line": 14,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "plate.bottom",
+     "kind": "line",
+     "start": [
+      -20.0,
+      -15.0
+     ],
+     "end": [
+      20.0,
+      -15.0
+     ],
+     "construction": false,
+     "of": "plate"
+    },
+    {
+     "id": "plate.right",
+     "kind": "line",
+     "start": [
+      20.0,
+      -15.0
+     ],
+     "end": [
+      20.0,
+      15.0
+     ],
+     "construction": false,
+     "of": "plate"
+    },
+    {
+     "id": "plate.top",
+     "kind": "line",
+     "start": [
+      20.0,
+      15.0
+     ],
+     "end": [
+      -20.0,
+      15.0
+     ],
+     "construction": false,
+     "of": "plate"
+    },
+    {
+     "id": "plate.left",
+     "kind": "line",
+     "start": [
+      -20.0,
+      15.0
+     ],
+     "end": [
+      -20.0,
+      -15.0
+     ],
+     "construction": false,
+     "of": "plate"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_plate_bottom_start_plate_left_end",
+     "type": "COINCIDENT",
+     "first": "plate.bottom.start",
+     "second": "plate.left.end"
+    },
+    {
+     "id": "co_plate_bottom_end_plate_right_start",
+     "type": "COINCIDENT",
+     "first": "plate.bottom.end",
+     "second": "plate.right.start"
+    },
+    {
+     "id": "co_plate_right_end_plate_top_start",
+     "type": "COINCIDENT",
+     "first": "plate.right.end",
+     "second": "plate.top.start"
+    },
+    {
+     "id": "co_plate_top_end_plate_left_start",
+     "type": "COINCIDENT",
+     "first": "plate.top.end",
+     "second": "plate.left.start"
+    },
+    {
+     "id": "h_plate_bottom",
+     "type": "HORIZONTAL",
+     "first": "plate.bottom"
+    },
+    {
+     "id": "h_plate_top",
+     "type": "HORIZONTAL",
+     "first": "plate.top"
+    },
+    {
+     "id": "v_plate_right",
+     "type": "VERTICAL",
+     "first": "plate.right"
+    },
+    {
+     "id": "v_plate_left",
+     "type": "VERTICAL",
+     "first": "plate.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "plate.bottom.start",
+     "second": "plate.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width / 2 - (-#width / 2)",
+      "value": 40.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "plate.right.start",
+     "second": "plate.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "30 mm",
+      "value": 30.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "plate.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#width / 2)",
+      "value": 20.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "plate.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "15 mm",
+      "value": 15.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Base",
+   "line": 17,
+   "sketch": "Base sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#plateThickness",
+    "value": 4.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Top face sketch",
+   "line": 21,
+   "plane": "face",
+   "face": {
+    "query": "qCapEntity(id + \"Base\", CapType.END, EntityType.FACE)",
+    "point": [
+     0.0,
+     0.0,
+     4.0
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     4.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "hole",
+     "kind": "circle",
+     "center": [
+      12.0,
+      0.0
+     ],
+     "radius": 3.0,
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "pocket.0",
+     "kind": "line",
+     "start": [
+      -16.0,
+      -5.0
+     ],
+     "end": [
+      -9.0,
+      -5.0
+     ],
+     "construction": false,
+     "of": "pocket"
+    },
+    {
+     "id": "pocket.1",
+     "kind": "line",
+     "start": [
+      -9.0,
+      -5.0
+     ],
+     "end": [
+      -16.0,
+      5.0
+     ],
+     "construction": false,
+     "of": "pocket"
+    },
+    {
+     "id": "pocket.2",
+     "kind": "line",
+     "start": [
+      -16.0,
+      5.0
+     ],
+     "end": [
+      -16.0,
+      -5.0
+     ],
+     "construction": false,
+     "of": "pocket"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_pocket_0_start_pocket_2_end",
+     "type": "COINCIDENT",
+     "first": "pocket.0.start",
+     "second": "pocket.2.end"
+    },
+    {
+     "id": "co_pocket_0_end_pocket_1_start",
+     "type": "COINCIDENT",
+     "first": "pocket.0.end",
+     "second": "pocket.1.start"
+    },
+    {
+     "id": "co_pocket_1_end_pocket_2_start",
+     "type": "COINCIDENT",
+     "first": "pocket.1.end",
+     "second": "pocket.2.start"
+    },
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "hole",
+     "value": {
+      "expression": "2 * (#holeDia / 2)",
+      "value": 6.0
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "hole.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width / 2 - #pocketOffset",
+      "value": 12.0
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "HORIZONTAL",
+     "first": "hole.center",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_pocket_0_start_x",
+     "type": "DISTANCE",
+     "first": "pocket.0.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#width / 2 + 4 mm)",
+      "value": 16.0
+     }
+    },
+    {
+     "id": "vtx_pocket_0_start_y",
+     "type": "DISTANCE",
+     "first": "pocket.0.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "5 mm",
+      "value": 5.0
+     }
+    },
+    {
+     "id": "vtx_pocket_0_end_x",
+     "type": "DISTANCE",
+     "first": "pocket.0.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#width / 2 + 11 mm)",
+      "value": 9.0
+     }
+    },
+    {
+     "id": "vtx_pocket_0_end_y",
+     "type": "DISTANCE",
+     "first": "pocket.0.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "5 mm",
+      "value": 5.0
+     }
+    },
+    {
+     "id": "vtx_pocket_1_end_x",
+     "type": "DISTANCE",
+     "first": "pocket.1.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#width / 2 + 4 mm)",
+      "value": 16.0
+     }
+    },
+    {
+     "id": "vtx_pocket_1_end_y",
+     "type": "DISTANCE",
+     "first": "pocket.1.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "5 mm",
+      "value": 5.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Pockets",
+   "line": 27,
+   "sketch": "Top face sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "2 mm",
+    "value": 2.0
+   },
+   "oppositeDirection": true,
+   "symmetric": false,
+   "scope": [
+    "Base"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Block sketch",
+   "line": 32,
+   "plane": "Right",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "block.bottom",
+     "kind": "line",
+     "start": [
+      -10.0,
+      4.0
+     ],
+     "end": [
+      10.0,
+      4.0
+     ],
+     "construction": false,
+     "of": "block"
+    },
+    {
+     "id": "block.right",
+     "kind": "line",
+     "start": [
+      10.0,
+      4.0
+     ],
+     "end": [
+      10.0,
+      19.0
+     ],
+     "construction": false,
+     "of": "block"
+    },
+    {
+     "id": "block.top",
+     "kind": "line",
+     "start": [
+      10.0,
+      19.0
+     ],
+     "end": [
+      -10.0,
+      19.0
+     ],
+     "construction": false,
+     "of": "block"
+    },
+    {
+     "id": "block.left",
+     "kind": "line",
+     "start": [
+      -10.0,
+      19.0
+     ],
+     "end": [
+      -10.0,
+      4.0
+     ],
+     "construction": false,
+     "of": "block"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_block_bottom_start_block_left_end",
+     "type": "COINCIDENT",
+     "first": "block.bottom.start",
+     "second": "block.left.end"
+    },
+    {
+     "id": "co_block_bottom_end_block_right_start",
+     "type": "COINCIDENT",
+     "first": "block.bottom.end",
+     "second": "block.right.start"
+    },
+    {
+     "id": "co_block_right_end_block_top_start",
+     "type": "COINCIDENT",
+     "first": "block.right.end",
+     "second": "block.top.start"
+    },
+    {
+     "id": "co_block_top_end_block_left_start",
+     "type": "COINCIDENT",
+     "first": "block.top.end",
+     "second": "block.left.start"
+    },
+    {
+     "id": "h_block_bottom",
+     "type": "HORIZONTAL",
+     "first": "block.bottom"
+    },
+    {
+     "id": "h_block_top",
+     "type": "HORIZONTAL",
+     "first": "block.top"
+    },
+    {
+     "id": "v_block_right",
+     "type": "VERTICAL",
+     "first": "block.right"
+    },
+    {
+     "id": "v_block_left",
+     "type": "VERTICAL",
+     "first": "block.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "block.bottom.start",
+     "second": "block.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "20 mm",
+      "value": 20.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "block.right.start",
+     "second": "block.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#plateThickness + 15 mm - #plateThickness",
+      "value": 15.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "block.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "10 mm",
+      "value": 10.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "block.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#plateThickness",
+      "value": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Block",
+   "line": 35,
+   "sketch": "Block sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "ADD",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "8 mm",
+    "value": 8.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Base"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Block top sketch",
+   "line": 40,
+   "plane": "face",
+   "face": {
+    "query": "qParallelPlanes(qNonCapEntity(id + \"Block\", EntityType.FACE), vector(0.0, 0.0, 1.0))",
+    "point": [
+     4.0,
+     0.0,
+     19.0
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     19.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "slot.bottom",
+     "kind": "line",
+     "start": [
+      2.0,
+      -5.0
+     ],
+     "end": [
+      6.0,
+      -5.0
+     ],
+     "construction": false,
+     "of": "slot"
+    },
+    {
+     "id": "slot.right",
+     "kind": "line",
+     "start": [
+      6.0,
+      -5.0
+     ],
+     "end": [
+      6.0,
+      5.0
+     ],
+     "construction": false,
+     "of": "slot"
+    },
+    {
+     "id": "slot.top",
+     "kind": "line",
+     "start": [
+      6.0,
+      5.0
+     ],
+     "end": [
+      2.0,
+      5.0
+     ],
+     "construction": false,
+     "of": "slot"
+    },
+    {
+     "id": "slot.left",
+     "kind": "line",
+     "start": [
+      2.0,
+      5.0
+     ],
+     "end": [
+      2.0,
+      -5.0
+     ],
+     "construction": false,
+     "of": "slot"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_slot_bottom_start_slot_left_end",
+     "type": "COINCIDENT",
+     "first": "slot.bottom.start",
+     "second": "slot.left.end"
+    },
+    {
+     "id": "co_slot_bottom_end_slot_right_start",
+     "type": "COINCIDENT",
+     "first": "slot.bottom.end",
+     "second": "slot.right.start"
+    },
+    {
+     "id": "co_slot_right_end_slot_top_start",
+     "type": "COINCIDENT",
+     "first": "slot.right.end",
+     "second": "slot.top.start"
+    },
+    {
+     "id": "co_slot_top_end_slot_left_start",
+     "type": "COINCIDENT",
+     "first": "slot.top.end",
+     "second": "slot.left.start"
+    },
+    {
+     "id": "h_slot_bottom",
+     "type": "HORIZONTAL",
+     "first": "slot.bottom"
+    },
+    {
+     "id": "h_slot_top",
+     "type": "HORIZONTAL",
+     "first": "slot.top"
+    },
+    {
+     "id": "v_slot_right",
+     "type": "VERTICAL",
+     "first": "slot.right"
+    },
+    {
+     "id": "v_slot_left",
+     "type": "VERTICAL",
+     "first": "slot.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "slot.bottom.start",
+     "second": "slot.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "4 mm",
+      "value": 4.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "slot.right.start",
+     "second": "slot.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#width / 8 - (-#width / 8)",
+      "value": 10.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "slot.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "2 mm",
+      "value": 2.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "slot.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#width / 8)",
+      "value": 5.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Slot",
+   "line": 43,
+   "sketch": "Block top sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "3 mm",
+    "value": 3.0
+   },
+   "oppositeDirection": true,
+   "symmetric": false,
+   "scope": [
+    "Base"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Block side sketch",
+   "line": 48,
+   "plane": "face",
+   "face": {
+    "query": "qParallelPlanes(qNonCapEntity(id + \"Block\", EntityType.FACE), vector(0.0, 1.0, 0.0))",
+    "point": [
+     4.0,
+     10.0,
+     11.5
+    ],
+    "origin": [
+     0.0,
+     10.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "pin",
+     "kind": "circle",
+     "center": [
+      4.0,
+      -11.5
+     ],
+     "radius": 1.5,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "pin",
+     "value": {
+      "expression": "3 mm",
+      "value": 3.0
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "pin.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "4 mm",
+      "value": 4.0
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "DISTANCE",
+     "first": "pin.center",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#plateThickness + 7.5 mm",
+      "value": 11.5
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Side hole",
+   "line": 51,
+   "sketch": "Block side sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "3 mm",
+    "value": 3.0
+   },
+   "oppositeDirection": true,
+   "symmetric": false,
+   "scope": [
+    "Base"
+   ],
+   "secondDirection": null
+  }
+ ],
+ "stoppedAt": null
+}

@@ -50,6 +50,7 @@
    "name": "Plate sketch",
    "line": 13,
    "plane": "Top",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {
@@ -224,6 +225,7 @@
    "name": "Hole sketch",
    "line": 21,
    "plane": "Top",
+   "face": null,
    "constraintsFrom": "fsgen",
    "entities": [
     {

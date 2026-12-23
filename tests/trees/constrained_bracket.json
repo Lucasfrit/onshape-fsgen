@@ -50,6 +50,7 @@
    "name": "Profile",
    "line": 14,
    "plane": "Top",
+   "face": null,
    "constraintsFrom": "script",
    "entities": [
     {

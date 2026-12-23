@@ -21,7 +21,7 @@ def volume(tr):
     return loc.metrics()["volume_mm3"]
 
 
-@pytest.mark.parametrize("case", ["plate", "l_bracket", "constrained_bracket", "flange", "fit/lidded_box"])
+@pytest.mark.parametrize("case", ["plate", "l_bracket", "constrained_bracket", "flange", "fit/lidded_box", "enclosure", "face_sketches"])
 def test_golden_trees_are_current(case):
     """tests/trees/*.json are what Shapetree's File > Open is tested against. Regenerate after a deliberate change
     with `fsgen studio tree examples/native/<case>.fs --out tests/trees/<case>.json`."""
@@ -183,3 +183,18 @@ def test_linear_pattern_round_trips():
     lp = next(f for f in t["features"] if f["type"] == "linearPattern")
     assert lp["direction"]["vector"] == [1.0, 0.0, 0.0] and lp["distance"]["value"] == 64.0 and lp["count"]["value"] == 2
     assert volume(trace(from_tree(t))) == pytest.approx(volume(trace(src)))
+
+
+def test_shell_and_face_sketches():
+    t = json.loads((GOLDEN / "enclosure.json").read_text())
+    sh = next(f for f in t["features"] if f["type"] == "shell")
+    assert sh["faces"]["picks"] == [{"point": sh["faces"]["picks"][0]["point"], "surface": "plane"}]
+    assert sh["faces"]["picks"][0]["point"][2] == 30.0 and sh["thickness"]["expression"] == "#wall"
+    t = json.loads((GOLDEN / "face_sketches.json").read_text())
+    faces = [f for f in t["features"] if f["type"] == "sketch" and f["plane"] == "face"]
+    assert len(faces) == 3
+    top = faces[0]["face"]
+    assert top["x"] == [1.0, 0.0, 0.0] and top["y"] == [0.0, 1.0, 0.0] and top["normal"] == [0.0, 0.0, 1.0]
+    assert top["origin"][:2] == [0.0, 0.0] and len(top["point"]) == 3 and "qCapEntity" in top["query"]
+    # dimensioned from the projected origin, so the face sketch is driven by the variables like the others
+    assert any(c.get("second") == "origin" for c in faces[0]["constraints"])
