@@ -39,12 +39,29 @@ The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` 
 
 ```
 cd onshape-app
-npm test                    # 21 tests: golden bundles from tests/bundles/, fake Onshape, worker
+npm test                    # 22 tests: golden bundles from tests/bundles/, fake Onshape, worker
 node test/dev-server.mjs    # the real worker against a fake Onshape on localhost:8787 / :8788
 ```
 
 The dev server prints a panel URL with made-up document ids. "Sign in" goes through the fake OAuth flow, and
 Insert builds the tree in the fake server's memory (`http://localhost:8788/_fake/state` shows it).
+
+## First test in Onshape with a local worker
+
+`npx wrangler dev --port 8787` runs the worker on your own machine (no Cloudflare account, no `npm install`), with
+the OAuth app's Redirect URL `http://localhost:8787/auth/callback`, the extension's Action URL on
+`http://localhost:8787/…` and the client id and secrets in `onshape-app/.dev.vars` (git-ignored):
+
+```
+ONSHAPE_CLIENT_ID=…
+ONSHAPE_CLIENT_SECRET=…
+STATE_SECRET=…          # openssl rand -hex 32
+```
+
+On localhost the panel signs in in a separate window: Chrome blocks Onshape's sign-in page from sending the panel's
+frame back to a local address ("initiated by a public page to connect to devices or servers on your local
+network"). The window hands the token to the panel, or the panel collects it from the worker by a one-time nonce
+if the browser cut the link between them. Deployed on https, the sign-in stays inside the panel.
 
 ## Putting it in Onshape (done by the account owner)
 
@@ -77,9 +94,10 @@ Insert builds the tree in the fake server's memory (`http://localhost:8788/_fake
 
 ## Not done yet
 
-- Not run against real Onshape: only against the fake server. Things to confirm in step 5: that Onshape's
-  sign-in page loads inside the panel (otherwise use "Sign in in a new window"), that evalFeatureScript returns
-  the face's x-axis in the shape `simplify` expects, and the volume match.
+- Inserting has not run against real Onshape yet, only against the fake server. Seen live (2026-12-23): the
+  panel loads in a Part Studio from a private, subscribed store entry, and Onshape's OAuth page loads inside a
+  right panel; with a localhost worker the frame's redirect back is blocked (see above). Still to confirm: that
+  evalFeatureScript returns the face's x-axis in the shape `simplify` expects, and the volume match.
 - Enterprise domains (`<company>.onshape.com`) are not handled: the worker talks to `cad.onshape.com`.
 - No refresh tokens: after an hour, sign in again (features already added stay).
 - Features already in the Part Studio are left alone; the bundle is added at the rollback bar.

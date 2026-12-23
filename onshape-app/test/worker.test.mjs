@@ -91,6 +91,22 @@ test("/auth/callback in popup mode posts the token to the opener on our origin o
   );
 });
 
+test("popup sign-in: the token can be collected once by its nonce, and only with it", async () => {
+  const nonce = "p".repeat(24);
+  const state = await makeState(env.STATE_SECRET, { ret: "", mode: "popup", nonce });
+  await withFetch(
+    async () => Response.json({ access_token: "tok.poll", expires_in: 1800 }),
+    async () => {
+      await worker.fetch(new Request(`${ORIGIN}/auth/callback?code=c&state=${encodeURIComponent(state)}`), env);
+    },
+  );
+  assert.equal((await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${"q".repeat(24)}`), env)).status, 404);
+  const r = await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${nonce}`), env);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { accessToken: "tok.poll", expiresIn: 1800 });
+  assert.equal((await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${nonce}`), env)).status, 404);
+});
+
 test("/auth/callback refuses a forged state", async () => {
   const r = await worker.fetch(new Request(`${ORIGIN}/auth/callback?code=c&state=abc.def`), env);
   assert.equal(r.status, 400);

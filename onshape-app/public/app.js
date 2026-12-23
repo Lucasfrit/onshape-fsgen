@@ -90,21 +90,52 @@ function randomNonce() {
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// On localhost (a `wrangler dev` test) the browser blocks Onshape's sign-in page from sending the frame back to a
+// local address ("a public page ... connect to devices or servers on your local network"), so sign in in a window.
+const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+
+let popupNonce = null;
+let pollTimer = null;
+
+function signInPopup() {
+  popupNonce = randomNonce();
+  window.open(`/auth/start?mode=popup&nonce=${popupNonce}`, "fsgen-signin", "width=520,height=680");
+  // the popup normally messages us; if the browser cut that link, collect the token from the worker
+  clearInterval(pollTimer);
+  const nonce = popupNonce;
+  const until = Date.now() + 3 * 60 * 1000;
+  pollTimer = setInterval(async () => {
+    if (popupNonce !== nonce || Date.now() > until) return clearInterval(pollTimer);
+    try {
+      const r = await fetch(`/auth/poll?nonce=${nonce}`, { cache: "no-store" });
+      if (!r.ok) return;
+      const t = await r.json();
+      popupNonce = null;
+      clearInterval(pollTimer);
+      setToken(t.accessToken, Number(t.expiresIn) || 3600);
+    } catch {
+      /* keep trying until the window closes or time runs out */
+    }
+  }, 1500);
+}
+
 $("signin").addEventListener("click", () => {
+  if (LOCAL) return signInPopup();
   location.href = `/auth/start?mode=frame&return=${encodeURIComponent(location.search.slice(1))}`;
 });
 
-let popupNonce = null;
 $("signin-popup").addEventListener("click", (ev) => {
   ev.preventDefault();
-  popupNonce = randomNonce();
-  window.open(`/auth/start?mode=popup&nonce=${popupNonce}`, "fsgen-signin", "width=520,height=680");
+  signInPopup();
 });
+if (LOCAL) $("signin-hint").hidden = true;
+
 window.addEventListener("message", (ev) => {
   if (ev.origin !== location.origin) return;
   const m = ev.data;
   if (!m || m.type !== "fsgen-auth" || !popupNonce || m.nonce !== popupNonce) return;
   popupNonce = null;
+  clearInterval(pollTimer);
   setToken(m.accessToken, Number(m.expiresIn) || 3600);
 });
 

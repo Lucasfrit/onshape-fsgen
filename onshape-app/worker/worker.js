@@ -3,6 +3,7 @@
 //   /                 the panel (static files from ../public, served by the assets binding)
 //   /auth/start       starts Onshape's OAuth sign-in (opened in a popup by the panel)
 //   /auth/callback    Onshape redirects here; exchanges the code for an access token and hands it to the panel
+//   /auth/poll        popup sign-in: the panel collects its token here if the popup could not message it
 //   /api/v10/...      forwards the panel's calls to Onshape's REST API (only the endpoints the app needs)
 //
 // The worker keeps no tokens and no user data: the access token lives in the panel's memory and expires after an
@@ -92,6 +93,27 @@ function cleanReturn(q) {
   return out.toString();
 }
 
+// Tokens from popup sign-ins, kept for 2 minutes and handed out once to whoever presents the (random, 24-byte)
+// nonce the panel generated. Memory only: this covers a local `wrangler dev` (one process), where the in-frame
+// sign-in is blocked by the browser's local-network protection; deployed, the in-frame sign-in is the normal route.
+const parked = new Map();
+function parkToken(nonce, accessToken, expiresIn) {
+  const now = Date.now();
+  for (const [k, v] of parked) if (v.until < now) parked.delete(k);
+  if (nonce) parked.set(nonce, { accessToken, expiresIn, until: now + 2 * 60 * 1000 });
+}
+
+function authPoll(request) {
+  const nonce = new URL(request.url).searchParams.get("nonce") || "";
+  const hit = parked.get(nonce);
+  const headers = { "content-type": "application/json", "cache-control": "no-store" };
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(nonce) || !hit || hit.until < Date.now()) {
+    return new Response('{"pending":true}', { status: 404, headers });
+  }
+  parked.delete(nonce);
+  return new Response(JSON.stringify({ accessToken: hit.accessToken, expiresIn: hit.expiresIn }), { headers });
+}
+
 async function authStart(request, env) {
   const url = new URL(request.url);
   const mode = url.searchParams.get("mode") === "popup" ? "popup" : "frame";
@@ -124,12 +146,14 @@ async function authCallback(request, env) {
   if (!r.ok) return html(`Onshape refused the sign-in (${r.status}). Close this and try again.`, 502);
   const tok = await r.json();
   if (st.mode === "popup") {
-    // hand the token to the panel that opened this window (same origin only), then close
+    // Hand the token to the panel that opened this window (same origin only). If the browser cut the link to the
+    // opener (Onshape's sign-in page can isolate the window), park it for the panel to collect by its nonce.
+    parkToken(st.nonce, tok.access_token, tok.expires_in);
     const msg = JSON.stringify({ type: "fsgen-auth", nonce: st.nonce, accessToken: tok.access_token, expiresIn: tok.expires_in });
     return html(
       `<!doctype html><meta charset="utf-8"><title>Signed in</title><p>Signed in. You can close this window.</p>` +
         `<script>try{window.opener&&window.opener.postMessage(${msg.replace(/</g, "\\u003c")},${JSON.stringify(url.origin)});}` +
-        `finally{window.close();}</script>`,
+        `catch(e){}setTimeout(function(){window.close();},300);</script>`,
     );
   }
   // in the panel's own frame: back to the panel with the token in the fragment (never sent to a server)
@@ -169,6 +193,7 @@ export default {
     try {
       if (pathname === "/auth/start") return await authStart(request, env);
       if (pathname === "/auth/callback") return await authCallback(request, env);
+      if (pathname === "/auth/poll") return authPoll(request);
       if (pathname.startsWith(`/api/${API_VERSION}/`)) return await apiProxy(request, env);
       return env.ASSETS.fetch(request);
     } catch (e) {
