@@ -108,7 +108,8 @@ function authPoll(request) {
   const hit = parked.get(nonce);
   const headers = { "content-type": "application/json", "cache-control": "no-store" };
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(nonce) || !hit || hit.until < Date.now()) {
-    return new Response('{"pending":true}', { status: 404, headers });
+    // 204, not 404: polling must not fill the browser console with errors (an App Store review point)
+    return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
   }
   parked.delete(nonce);
   return new Response(JSON.stringify({ accessToken: hit.accessToken, expiresIn: hit.expiresIn }), { headers });

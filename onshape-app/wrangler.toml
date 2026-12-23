@@ -13,3 +13,6 @@ ONSHAPE_OAUTH = "https://oauth.onshape.com"
 ONSHAPE_API = "https://cad.onshape.com"
 # ONSHAPE_CLIENT_ID is set per deployment: wrangler deploy --var ONSHAPE_CLIENT_ID:<id>
 # Secrets (never in this file): wrangler secret put ONSHAPE_CLIENT_SECRET ; wrangler secret put STATE_SECRET
+
+[observability]
+enabled = false # no request logs (privacy statement)

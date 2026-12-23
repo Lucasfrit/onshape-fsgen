@@ -11,7 +11,10 @@ import { FakeOnshape } from "./fake-onshape.mjs";
 const APP_PORT = Number(process.env.APP_PORT || 8787);
 const FAKE_PORT = Number(process.env.FAKE_PORT || 8788);
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const TYPES = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
+  ".svg": "image/svg+xml",
+};
 
 export const fake = new FakeOnshape({
   volume_mm3: Number(process.env.FAKE_VOLUME || 23244.3849),
@@ -53,6 +56,10 @@ async function send(res, r) {
   res.end(Buffer.from(await r.arrayBuffer()));
 }
 
+let revokeAfter = 0;
+let featurePosts = 0;
+let revoked = false;
+
 const app = http.createServer(async (req, res) => send(res, await worker.fetch(await toRequest(req, APP_PORT), env)));
 
 const fakeServer = http.createServer(async (req, res) => {
@@ -65,11 +72,15 @@ const fakeServer = http.createServer(async (req, res) => {
     return res.end();
   }
   if (url.pathname === "/oauth/token") {
+    revoked = false; // signing in again grants access again
+    revokeAfter = 0;
+    featurePosts = 0;
     res.writeHead(200, { "content-type": "application/json" });
     return res.end(JSON.stringify({ access_token: "dev-token", expires_in: 3600, refresh_token: "r" }));
   }
   if (url.pathname.startsWith("/api/v10/")) {
-    if (req.headers.authorization !== "Bearer dev-token") {
+    if (/\/features$/.test(url.pathname) && revokeAfter && ++featurePosts > revokeAfter) revoked = true;
+    if (req.headers.authorization !== "Bearer dev-token" || revoked) {
       res.writeHead(401);
       return res.end("unauthorized");
     }
@@ -88,6 +99,21 @@ const fakeServer = http.createServer(async (req, res) => {
       res.writeHead(status, { "content-type": "text/plain" });
       return res.end(e.message);
     }
+  }
+  if (url.pathname === "/_fake/reset") {
+    // a fresh, empty Part Studio: ?volume=<mm³ after the insert>&fail=<feature name>&error=<its message>
+    const v = url.searchParams.get("volume");
+    revokeAfter = Number(url.searchParams.get("revokeAfter")) || 0; // the user removes the app's access mid-run
+    featurePosts = 0;
+    revoked = false;
+    fake.features = [];
+    fake.variableStudios = [];
+    fake.requests = [];
+    if (v) fake.volume_mm3 = Number(v);
+    fake.statuses = url.searchParams.get("fail") ? { [url.searchParams.get("fail")]: "ERROR" } : {};
+    fake.errors = url.searchParams.get("fail") ? { [url.searchParams.get("fail")]: url.searchParams.get("error") || "" } : {};
+    res.writeHead(204);
+    return res.end();
   }
   if (url.pathname === "/_fake/state") {
     res.writeHead(200, { "content-type": "application/json" });

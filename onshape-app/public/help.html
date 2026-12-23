@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fsgen Feature Tree Import: help</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="doc">
+<main>
+  <h1>Help</h1>
+  <p class="muted">fsgen Feature Tree Import for Onshape.</p>
+
+  <h2>What it does</h2>
+  <p>fsgen describes a part as a script and can build it on your computer. This app takes the part file fsgen makes
+    and adds the part to an Onshape Part Studio as normal features: sketches with their dimensions, extrudes,
+    fillets, patterns and so on. You can edit every feature afterwards, and sizes that came from variables stay
+    linked to a Variable Studio.</p>
+
+  <h2>How to use it</h2>
+  <ol>
+    <li>In fsgen, make the part file: <code>fsgen studio bundle part.fs</code>. It writes a <code>.json</code>
+      file.</li>
+    <li>In Onshape, open a Part Studio and open the app from the right side panel.</li>
+    <li>Sign in with Onshape (the first time, Onshape asks you to allow the app).</li>
+    <li>Choose or drop the part file. The panel shows the part's name and what it contains.</li>
+    <li>Press <b>Add features</b>. Each feature is ticked off as it is added. At the end the app compares the
+      volume in Onshape with the part file.</li>
+  </ol>
+
+  <h2>When something goes wrong</h2>
+  <ul>
+    <li><b>A feature fails.</b> The app stops and shows which feature and why. That feature stays in the list so
+      you can look at it. Fix the script, make the part file again and start over in a new Part Studio.</li>
+    <li><b>Your sign-in ends</b> (after an hour, or if you remove the app's access). Sign in again and press
+      <b>Continue</b>; the app carries on where it stopped.</li>
+    <li><b>Onshape asks the app to slow down.</b> The app waits and tries again. If the wait is long, it tells you
+      when to press Continue.</li>
+    <li><b>The panel says it's a version.</b> Versions can't be changed. Switch to a workspace and open the panel
+      again.</li>
+  </ul>
+
+  <h2>Support</h2>
+  <p>Write to <span class="todo">[support email]</span>, or open an issue at
+    <a href="https://github.com/Lucasfrit/onshape-fsgen/issues">github.com/Lucasfrit/onshape-fsgen/issues</a>.
+    It helps to attach the part file.</p>
+
+  <p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+</main>
+</body>
+</html>

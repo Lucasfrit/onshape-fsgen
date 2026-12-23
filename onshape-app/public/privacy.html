@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fsgen Feature Tree Import: privacy</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="doc">
+<main>
+  <h1>Privacy</h1>
+  <p class="muted">fsgen Feature Tree Import for Onshape. Last updated <span class="todo">[date]</span>.</p>
+
+  <p>In short: the app reads and changes only the Part Studio you open it in, keeps nothing, and sends nothing to
+    any AI model.</p>
+
+  <h2>What the app reads and changes in Onshape</h2>
+  <ul>
+    <li>It adds the features from your part file to the Part Studio you opened the panel in.</li>
+    <li>If the file has variables, it adds one Variable Studio to the same document and links it to that Part
+      Studio.</li>
+    <li>It runs small read-only queries in that Part Studio: which way a part face points (to place a sketch on it),
+      the error message of a feature that fails, and the volume of the parts (to check the result against the
+      file).</li>
+    <li>It reads your Onshape name to show who is signed in.</li>
+  </ul>
+  <p>It does not open other documents, does not read your document list, and does not share, copy, export or
+    delete anything.</p>
+
+  <h2>Your part file</h2>
+  <p>The file you choose is read in your browser. Only the features in it are sent, to Onshape, to build them.</p>
+
+  <h2>What is stored</h2>
+  <ul>
+    <li>Nothing on the app's server. It has no database and keeps no copy of your designs, files or account
+      details.</li>
+    <li>Your Onshape sign-in (an access token that expires after an hour) is kept only in this browser tab and is
+      gone when you close it.</li>
+    <li>When you sign in in a separate window, the server holds the new token in memory for at most two minutes so
+      the panel can pick it up, then forgets it.</li>
+  </ul>
+
+  <h2>How it travels</h2>
+  <p>All traffic is encrypted (HTTPS). The app's server only passes the panel's requests on to Onshape; it allows
+    only the few kinds of requests listed above and never sends your data anywhere else. The server runs on
+    Cloudflare Workers; request logging is turned off.</p>
+
+  <h2>AI</h2>
+  <p>The app does not send your Onshape data to any AI model, and nothing it sees is used to train one. (fsgen,
+    the separate program that makes part files on your own computer, can use an AI assistant to write a part's
+    script. That happens before you use this app and never involves your Onshape data.)</p>
+
+  <h2>Cookies and tracking</h2>
+  <p>None. No analytics, no advertising, no third-party scripts.</p>
+
+  <h2>Removing access</h2>
+  <p>You can remove the app's access at any time in Onshape under My account &gt; Applications. The app then can't
+    do anything on your behalf until you sign in again.</p>
+
+  <h2>Contact</h2>
+  <p><span class="todo">[support email]</span></p>
+</main>
+</body>
+</html>

@@ -85,8 +85,10 @@ export class FakeOnshape {
     this.requests.push({ method: "GET", path, query });
     if (/\/massproperties$/.test(path)) {
       if (this.volume_mm3 === null) throw new Error("404 no parts");
+      if (!this.features.length) return { bodies: {} }; // an empty Part Studio
       return { bodies: { "-all-": { volume: [this.volume_mm3 / 1e9] }, JHD: { volume: [this.volume_mm3 / 1e9] } } };
     }
+    if (path === "users/sessioninfo") return { id: "0".repeat(24), name: "Test Designer" };
     throw new Error(`404 ${path}`);
   }
 }

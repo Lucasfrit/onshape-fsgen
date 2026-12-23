@@ -100,11 +100,11 @@ test("popup sign-in: the token can be collected once by its nonce, and only with
       await worker.fetch(new Request(`${ORIGIN}/auth/callback?code=c&state=${encodeURIComponent(state)}`), env);
     },
   );
-  assert.equal((await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${"q".repeat(24)}`), env)).status, 404);
+  assert.equal((await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${"q".repeat(24)}`), env)).status, 204);
   const r = await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${nonce}`), env);
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { accessToken: "tok.poll", expiresIn: 1800 });
-  assert.equal((await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${nonce}`), env)).status, 404);
+  assert.equal((await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${nonce}`), env)).status, 204);
 });
 
 test("/auth/callback explains a rejected client secret", async () => {

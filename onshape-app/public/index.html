@@ -4,45 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>fsgen: insert feature tree</title>
+  <title>fsgen: import feature tree</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <h1>Insert feature tree</h1>
-    <p class="lead">Builds a native Onshape feature tree from an fsgen bundle
-      (<code>fsgen studio bundle part.fs</code>): sketches with dimensions, extrudes and the rest, driven by
-      <code>#variables</code>.</p>
+    <header>
+      <img src="icon.svg" alt="" width="28" height="28">
+      <div>
+        <h1>Import feature tree</h1>
+        <p class="lead">Adds a part made with fsgen to this Part Studio as normal, editable features.</p>
+      </div>
+    </header>
 
-    <section id="context" class="box"></section>
+    <p id="context" class="notice" hidden></p>
 
-    <section class="box">
+    <section class="step" id="step-signin">
+      <div class="step-head"><span class="num">1</span><h2>Sign in</h2></div>
       <div class="row">
-        <span id="auth-status">Not signed in.</span>
+        <span id="auth-status" class="muted">Not signed in.</span>
         <button id="signin" type="button">Sign in with Onshape</button>
       </div>
-      <p class="hint" id="signin-hint">Sign-in page doesn't appear? <a href="#" id="signin-popup">Sign in in a new window</a>.</p>
+      <p class="hint" id="signin-hint">Nothing happens? <a href="#" id="signin-popup">Sign in in a new window</a>.</p>
     </section>
 
-    <section class="box">
+    <section class="step" id="step-file">
+      <div class="step-head"><span class="num">2</span><h2>Choose the part file</h2></div>
       <label id="drop" class="drop" for="file">
-        <strong>Choose a bundle</strong> or drop the <code>.json</code> file here
+        <span class="drop-title">Choose a file</span>
+        <span class="muted">or drop the <b>.json</b> file from fsgen here</span>
         <input id="file" type="file" accept=".json,application/json">
       </label>
-      <details>
-        <summary>Paste the bundle instead</summary>
-        <textarea id="paste" rows="6" spellcheck="false" placeholder='{"format": "fsgen-bundle/1", ...}'></textarea>
-        <button id="paste-load" type="button">Read pasted bundle</button>
+      <details id="paste-box">
+        <summary>Paste the file's text instead</summary>
+        <textarea id="paste" rows="5" spellcheck="false" aria-label="Part file text"></textarea>
+        <button id="paste-load" type="button">Use pasted text</button>
       </details>
-      <div id="summary"></div>
-      <ul id="messages"></ul>
+      <div id="summary" hidden></div>
+      <ul id="messages" class="messages"></ul>
     </section>
 
-    <section class="box">
-      <button id="insert" type="button" class="primary" disabled>Insert into this Part Studio</button>
-      <pre id="log" aria-live="polite"></pre>
-      <div id="result"></div>
+    <section class="step" id="step-insert">
+      <div class="step-head"><span class="num">3</span><h2>Add to this Part Studio</h2></div>
+      <button id="insert" type="button" class="primary" disabled>Add features</button>
+      <p id="insert-hint" class="hint"></p>
+      <div id="progress" hidden>
+        <div class="bar"><div id="bar-fill"></div></div>
+        <p id="progress-text" class="muted" aria-live="polite"></p>
+      </div>
+      <ol id="features" class="features"></ol>
+      <div id="result" aria-live="polite"></div>
     </section>
+
+    <footer class="muted">
+      <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> ·
+      <a href="terms.html" target="_blank" rel="noopener">Terms</a> ·
+      <a href="help.html" target="_blank" rel="noopener">Help</a>
+    </footer>
   </main>
   <script type="module" src="app.js"></script>
 </body>

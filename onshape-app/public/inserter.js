@@ -102,7 +102,6 @@ export function validateBundle(bundle) {
     variables: vs && Array.isArray(vs.variables) ? vs.variables.length : 0,
     localVolume: bundle.local && typeof bundle.local.volume_mm3 === "number" ? bundle.local.volume_mm3 : null,
   };
-  if (faces) warnings.push(`${faces} sketch(es) on part faces: the app measures each face first (1 extra request each).`);
   return { errors, warnings, summary };
 }
 
@@ -231,15 +230,77 @@ async function featureError(api, ctx, fid) {
 }
 
 /**
- * Insert `bundle` into the Part Studio ctx = {did, wid, eid}. Features go before the rollback bar (normally the
- * end of the tree). `log(line)` reports progress. Never throws for Onshape feature failures: returns
- * {ok, built, requests, warnings, error, ids, volume}.
+ * Solid parts and their total volume in mm³ (one massproperties request), or null if Onshape couldn't tell (an
+ * empty Part Studio may answer with an error). Only an ended sign-in or missing rights stop the run here.
  */
-export async function insertBundle(bundle, api, ctx, log = () => {}) {
-  const res = { ok: false, built: 0, requests: 0, warnings: [], error: null, ids: {}, volume: null };
+async function partVolume(api, ps) {
+  try {
+    const mp = await api.get(`${ps}/massproperties`, { massAsGroup: "false" });
+    const bodies = (mp && mp.bodies) || {};
+    let mm3 = 0;
+    let parts = 0;
+    for (const [k, v] of Object.entries(bodies)) {
+      if (k === "-all-") continue;
+      parts++;
+      mm3 += ((v.volume && v.volume[0]) || 0) * 1e9;
+    }
+    return { parts, mm3: Math.round(mm3 * 1000) / 1000 };
+  } catch (e) {
+    if (e instanceof StopError && (e.kind === "auth" || e.kind === "forbidden")) throw e;
+    return null;
+  }
+}
+
+/** Plain names for the feature types fsgen writes (shown in the panel). */
+export const TYPE_LABELS = {
+  newSketch: "Sketch", extrude: "Extrude", revolve: "Revolve", sweep: "Sweep", loft: "Loft", fillet: "Fillet",
+  chamfer: "Chamfer", shell: "Shell", mirror: "Mirror", linearPattern: "Linear pattern",
+  circularPattern: "Circular pattern", cPlane: "Plane", hole: "Hole", helix: "Helix", booleanBodies: "Boolean",
+  assignVariable: "Variable", draft: "Draft", moveFace: "Move face", deleteBodies: "Delete bodies",
+};
+export const typeLabel = (t) => TYPE_LABELS[t] || String(t || "Feature");
+
+/**
+ * An error the panel's API wrapper throws with `kind`: "auth" (sign-in ended or access removed), "forbidden"
+ * (no edit rights), "rate" (Onshape asked to slow down), "network". These stop a run that can be continued.
+ */
+export class StopError extends Error {
+  constructor(kind, message) {
+    super(message);
+    this.kind = kind;
+  }
+}
+
+/**
+ * Insert `bundle` into the Part Studio ctx = {did, wid, eid}. Features go before the rollback bar (normally the
+ * end of the tree).
+ *
+ * onEvent receives {kind: "variables", name, count} | {kind: "start", index, total, name, type} |
+ * {kind: "feature", index, total, name, type, status, note}.
+ *
+ * opts.resume = an earlier result: features it already added (res.ids) and its Variable Studio are skipped, so a
+ * run stopped by an expired sign-in, a rate limit or the network can carry on where it stopped.
+ *
+ * Never throws. Returns {ok, built, requests, warnings, error, stop, ids, variableStudioDone, volume}; stop is
+ * null on success, "invalid", "feature" (a feature failed in Onshape: fix the file), or a StopError kind.
+ */
+export async function insertBundle(bundle, api, ctx, onEvent = () => {}, opts = {}) {
+  const prev = opts.resume || {};
+  const res = {
+    ok: false, built: 0, requests: 0, warnings: [], error: null, stop: null, before: null,
+    ids: { ...(prev.ids || {}) }, variableStudioDone: !!prev.variableStudioDone, volume: null,
+  };
+  const emit = (e) => {
+    try {
+      onEvent(e);
+    } catch {
+      /* a display problem must not stop the insert */
+    }
+  };
   const { errors } = validateBundle(bundle);
   if (errors.length) {
     res.error = errors.join("\n");
+    res.stop = "invalid";
     return res;
   }
   const counted = {
@@ -248,9 +309,14 @@ export async function insertBundle(bundle, api, ctx, log = () => {}) {
   };
   const ps = `partstudios/d/${ctx.did}/w/${ctx.wid}/e/${ctx.eid}`;
   const ids = res.ids;
+  const features = bundle.features;
+  const total = features.length;
+  const where = (f) => (f.line ? ` (line ${f.line} of ${bundle.script || "the script"})` : "");
   try {
+    // parts already in the Part Studio, so the shape check counts only the new ones
+    res.before = opts.resume ? prev.before || null : await partVolume(counted, ps);
     const vs = bundle.variableStudio;
-    if (vs && vs.variables.length) {
+    if (vs && vs.variables.length && !res.variableStudioDone) {
       const created = await counted.post(`variables/d/${ctx.did}/w/${ctx.wid}/variablestudio`, { name: vs.name });
       const vsEid = created && created.id;
       if (!vsEid) throw new Error("Onshape did not return the new Variable Studio's id.");
@@ -259,17 +325,22 @@ export async function insertBundle(bundle, api, ctx, log = () => {}) {
       await counted.post(`variables/d/${ctx.did}/w/${ctx.wid}/e/${ctx.eid}/variablestudioreferences`, {
         references: [{ referenceElementId: vsEid, entireVariableStudio: true }],
       });
-      log(`OK      Variable Studio "${vs.name}" (${vs.variables.length} variables)`);
+      res.variableStudioDone = true;
+      emit({ kind: "variables", name: vs.name, count: vs.variables.length });
     }
 
-    for (const f of bundle.features) {
+    for (const [index, f] of features.entries()) {
+      if (Object.prototype.hasOwnProperty.call(ids, f.name)) continue; // added by an earlier, interrupted run
+      emit({ kind: "start", index, total, name: f.name, type: f.type });
       let body = f.feature;
       let fallback = f.withoutDims || null;
+      let note = null;
       if (f.face) {
         const query = substitute(f.face.planeQuery, ids);
         const x = await measureFaceX(counted, ctx, query);
         if (!x) {
-          res.error = `Could not measure the face of sketch "${f.name}"${f.line ? ` (script line ${f.line})` : ""}.`;
+          res.error = `Couldn't find the face that sketch "${f.name}" is drawn on${where(f)}.`;
+          res.stop = "feature";
           return res;
         }
         const k = quarterTurn(x, f.face.fsgenX, f.face.fsgenY);
@@ -281,68 +352,63 @@ export async function insertBundle(bundle, api, ctx, log = () => {}) {
           try {
             body = rotateOdd(f.face.odd, theta);
           } catch (e) {
-            res.error = `Sketch "${f.name}" lies on a face at ${theta.toFixed(3)}° to fsgen's frame and ${e.message}. ` +
-              "Push this part with `fsgen studio push` instead.";
+            res.error = `Sketch "${f.name}" is on a face at an angle this app can't handle yet (${e.message}).`;
+            res.stop = "feature";
             return res;
           }
           fallback = null;
-          res.warnings.push(`sketch "${f.name}": its face is at ${theta.toFixed(3)}° to fsgen's frame, so it was turned ` +
-            "and sent without position dimensions (variables won't move it)");
+          note = "placed on an angled face without position dimensions, so variables won't move it";
         }
       }
       let r = await counted.post(`${ps}/features`, { feature: substitute(body, ids) });
       const fid = r && r.feature && r.feature.featureId;
       if (!fid) throw new Error(`Onshape did not return a feature id for "${f.name}".`);
+      ids[f.name] = fid;
       let status = (r.featureState && r.featureState.featureStatus) || "UNKNOWN";
       if (status !== "OK" && fallback) {
         // keep the geometry, drop the dimensions, in place (as push does)
         r = await counted.post(`${ps}/features/featureid/${fid}`, {
           feature: { ...substitute(fallback, ids), featureId: fid },
         });
-        const s2 = (r.featureState && r.featureState.featureStatus) || "UNKNOWN";
-        res.warnings.push(`sketch "${f.name}": constraints gave ${status}, kept the geometry without dimensions (now ${s2})`);
-        status = s2;
+        status = (r.featureState && r.featureState.featureStatus) || "UNKNOWN";
+        note = "its dimensions didn't solve, so it was kept without them";
       }
-      ids[f.name] = fid;
-      log(`${status.padEnd(7)} ${String(f.type || "").padEnd(16)} ${f.name}`);
       if (status === "ERROR" || !OK_STATES.has(status)) {
+        emit({ kind: "feature", index, total, name: f.name, type: f.type, status: "ERROR", note });
         const why = await featureError(counted, ctx, fid);
         res.error =
-          `Feature "${f.name}" (${f.type}${f.line ? `, script line ${f.line}` : ""}) failed in Onshape` +
-          (why ? `: ${why}` : ".") +
-          " It is left in the tree so you can see it; features after it were not inserted.";
+          `${typeLabel(f.type)} "${f.name}" failed in Onshape${why ? `: ${why}` : ""}${where(f)}.`;
+        res.stop = "feature";
         return res;
       }
-      if (status !== "OK") res.warnings.push(`feature "${f.name}" finished with status ${status}`);
+      if (status !== "OK" && !note) note = `Onshape reports ${status.toLowerCase()}`;
+      if (note) res.warnings.push(`"${f.name}": ${note}`);
+      emit({ kind: "feature", index, total, name: f.name, type: f.type, status, note });
       res.built++;
     }
 
-    try {
-      const mp = await counted.get(`${ps}/massproperties`, { massAsGroup: "false" });
-      const bodies = (mp && mp.bodies) || {};
-      let vol = 0;
-      let parts = 0;
-      for (const [k, v] of Object.entries(bodies)) {
-        if (k === "-all-") continue;
-        parts++;
-        vol += ((v.volume && v.volume[0]) || 0) * 1e9;
-      }
-      res.volume = { onshape_mm3: Math.round(vol * 1000) / 1000, parts, local_mm3: null, matches: null };
+    const after = await partVolume(counted, ps);
+    if (!after) {
+      res.warnings.push("couldn't read the volume to compare it with the file");
+    } else {
+      const before = res.before || { parts: 0, mm3: 0 };
+      const added = Math.round((after.mm3 - before.mm3) * 1000) / 1000;
+      res.volume = { onshape_mm3: after.mm3, parts: after.parts, added_mm3: added, local_mm3: null, matches: null,
+        hadParts: before.parts > 0 };
       const local = bundle.local && bundle.local.volume_mm3;
       if (typeof local === "number") {
         res.volume.local_mm3 = local;
-        res.volume.matches = Math.abs(vol - local) <= Math.max(1e-3, 1e-5 * Math.abs(local));
-        if (!res.volume.matches) {
-          res.warnings.push(`volume in Onshape ${res.volume.onshape_mm3} mm³ differs from fsgen's local build ${local} mm³`);
+        res.volume.matches = Math.abs(added - local) <= Math.max(1e-3, 1e-5 * Math.abs(local));
+        if (!res.volume.matches && !res.volume.hadParts) {
+          res.warnings.push(`the volume in Onshape (${added} mm³) differs from the file's (${local} mm³)`);
         }
       }
-    } catch (e) {
-      res.warnings.push(`could not read the volume: ${e.message || e}`);
     }
     res.ok = true;
     return res;
   } catch (e) {
     res.error = String((e && e.message) || e);
+    res.stop = (e && e.kind) || "error";
     return res;
   }
 }

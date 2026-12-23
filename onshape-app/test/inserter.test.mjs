@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { insertBundle, validateBundle, substitute, quarterTurn, faceTheta, rotateOdd, simplify } from "../public/inserter.js";
+import { insertBundle, StopError, validateBundle, substitute, quarterTurn, faceTheta, rotateOdd, simplify } from "../public/inserter.js";
 import { FakeOnshape } from "./fake-onshape.mjs";
 
 const load = (n) => JSON.parse(readFileSync(new URL(`./bundles/${n}.json`, import.meta.url), "utf8"));
@@ -19,8 +19,8 @@ for (const n of NAMES) {
 test("plate: Variable Studio, then every feature in order with tokens replaced", async () => {
   const b = load("plate");
   const o = new FakeOnshape({ volume_mm3: b.local.volume_mm3 });
-  const lines = [];
-  const res = await insertBundle(b, o, ctx, (l) => lines.push(l));
+  const events = [];
+  const res = await insertBundle(b, o, ctx, (e) => events.push(e));
   assert.equal(res.error, null);
   assert.ok(res.ok);
   assert.equal(res.built, b.features.length);
@@ -35,8 +35,9 @@ test("plate: Variable Studio, then every feature in order with tokens replaced",
   assert.ok(!JSON.stringify(o.features).includes("{{fid:"));
   assert.equal(res.volume.matches, true);
   // 3 variable-studio calls + 1 per feature + 1 mass-properties check
-  assert.equal(res.requests, 3 + b.features.length + 1);
-  assert.equal(lines.length, 1 + b.features.length);
+  assert.equal(res.requests, 1 + 3 + b.features.length + 1);
+  assert.equal(events.filter((e) => e.kind === "variables").length, 1);
+  assert.deepEqual(events.filter((e) => e.kind === "feature").map((e) => [e.index, e.status]), b.features.map((_, i) => [i, "OK"]));
 });
 
 test("face sketches: measures each face and sends the matching quarter-turn variant", async () => {
@@ -69,7 +70,7 @@ test("a sketch that does not solve is re-sent without dimensions, in place", asy
   const { featureId, ...rest } = upd[0].body.feature;
   assert.equal(featureId, o.features[0].featureId);
   assert.deepEqual(rest, b.features[0].withoutDims);
-  assert.match(res.warnings.join("\n"), /kept the geometry without dimensions/);
+  assert.match(res.warnings.join("\n"), /kept without them/);
 });
 
 test("stops at the first failing feature and says why and where", async () => {
@@ -78,8 +79,9 @@ test("stops at the first failing feature and says why and where", async () => {
   const res = await insertBundle(b, o, ctx);
   assert.equal(res.ok, false);
   const hole = b.features.find((f) => f.name === "Hole");
-  assert.match(res.error, /Feature "Hole" \(extrude, script line \d+\) failed in Onshape: EXTRUDE_NO_DIRECTION/);
+  assert.match(res.error, /Extrude "Hole" failed in Onshape: EXTRUDE_NO_DIRECTION \(line \d+ of plate.fs\)/);
   assert.ok(res.error.includes(`line ${hole.line}`));
+  assert.equal(res.stop, "feature");
   assert.equal(o.features.at(-1).name, "Hole");
   assert.equal(res.built, b.features.indexOf(hole));
 });
@@ -89,7 +91,7 @@ test("volume mismatch is reported as a warning", async () => {
   const res = await insertBundle(b, new FakeOnshape({ volume_mm3: b.local.volume_mm3 * 1.01 }), ctx);
   assert.ok(res.ok);
   assert.equal(res.volume.matches, false);
-  assert.match(res.warnings.join("\n"), /differs from fsgen's local build/);
+  assert.match(res.warnings.join("\n"), /differs from the file's/);
 });
 
 test("validation refuses broken bundles before anything is sent", async () => {
@@ -155,7 +157,7 @@ test("an odd-angle face is turned, sent without position dimensions, and flagged
   });
   const res = await insertBundle(b, o, ctx);
   assert.ok(res.ok, res.error);
-  assert.match(res.warnings.join("\n"), /Top face sketch.*17\.189° .*without position dimensions/);
+  assert.match(res.warnings.join("\n"), /"Top face sketch": placed on an angled face without position dimensions/);
 });
 
 test("simplify reads FeatureScript values", () => {
@@ -167,4 +169,37 @@ test("simplify reads FeatureScript values", () => {
     simplify({ btType: "x.BTFSValueMap", value: [{ key: { value: "k" }, value: { btType: "x.BTFSValueNumber", value: 2 } }] }),
     { k: 2 },
   );
+});
+
+test("a run stopped by an ended sign-in continues where it stopped, without repeating anything", async () => {
+  const b = load("plate");
+  const o = new FakeOnshape({ volume_mm3: b.local.volume_mm3 });
+  let calls = 0;
+  const flaky = {
+    post: async (p, body, q) => {
+      if (p.endsWith("/features") && ++calls === 4) throw new StopError("auth", "Your sign-in has ended.");
+      return o.post(p, body, q);
+    },
+    get: (p, q) => o.get(p, q),
+  };
+  const first = await insertBundle(b, flaky, ctx);
+  assert.equal(first.ok, false);
+  assert.equal(first.stop, "auth");
+  assert.equal(first.built, 3);
+  const second = await insertBundle(b, o, ctx, () => {}, { resume: first });
+  assert.ok(second.ok, second.error);
+  assert.equal(second.built, b.features.length - 3);
+  assert.equal(o.variableStudios.length, 1);
+  assert.deepEqual(o.features.map((f) => f.name), b.features.map((f) => f.name));
+  assert.equal(second.volume.matches, true);
+});
+
+test("a Part Studio that already has parts gets no false shape warning", async () => {
+  const b = load("plate");
+  const o = new FakeOnshape({ volume_mm3: b.local.volume_mm3 });
+  o.features.push({ featureId: "OLD1", name: "Existing extrude", body: {}, status: "OK" });
+  const res = await insertBundle(b, o, ctx);
+  assert.ok(res.ok, res.error);
+  assert.equal(res.volume.hadParts, true);
+  assert.doesNotMatch(res.warnings.join("\n"), /differs/);
 });

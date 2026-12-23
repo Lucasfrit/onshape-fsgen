@@ -13,7 +13,7 @@ like any private app's.
 
 ```
 fsgen studio bundle part.fs --name "Bracket"     # offline, 0 calls -> out/bundle/part.json
-# in Onshape: open the Part Studio, open the app's panel, choose part.json, Insert
+# in Onshape: open the Part Studio, open the app's panel, choose part.json, Add features
 ```
 
 The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` ("Feature bundles").
@@ -22,7 +22,11 @@ The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` 
 
 - `public/` is the panel: `index.html`, `app.js` (UI, sign-in, API calls) and `inserter.js` (all the logic:
   validation, `{{fid:NAME}}` tokens, face sketches, the insert loop). `inserter.js` has no browser dependencies
-  and is what the tests exercise.
+  and is what the tests exercise. `help.html`, `privacy.html` and `terms.html` are the pages the store entry
+  links to (with `[brackets]` left for the publisher), and `icon.svg` is the app's own icon.
+- The panel speaks to designers, not to fsgen's command line: it calls the bundle a "part file", lists each
+  feature with a tick as it is added, and keeps request counts and raw errors under "Technical details".
+  Light and dark follow the system setting; it is checked at 280 to 360 px.
 - `worker/worker.js` is a Cloudflare Worker that serves the panel, does the OAuth sign-in (it holds the client
   secret) and forwards the panel's API calls to Onshape. It forwards only the eight endpoints the app uses
   (add/update feature, evaluate FeatureScript, mass properties, Variable Studio create/set/reference, session
@@ -32,19 +36,25 @@ The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` 
   that does not solve is re-sent without its dimensions (1 more). A sketch on a part face first measures the face's
   x-axis (1 more) and picks the bundle's pre-turned variant; a face at an odd angle is turned by the app and sent
   without position dimensions, with a warning. The first feature in ERROR stops the run, stays in the tree, and its
-  reason (`getFeatureError`) and script line are shown. At the end the Part Studio's volume is compared with
-  fsgen's local build.
+  reason (`getFeatureError`) and script line are shown. The Part Studio's volume is read before (1 request) and
+  after (1 request), and what was added is compared with fsgen's local build; when the Part Studio already had
+  parts, the comparison is skipped rather than reported as a difference.
+- A run stopped by an ended sign-in or removed access (401), missing edit rights (403) or a long rate limit
+  (429 with `Retry-After` over 30 s) can be continued after fixing it: Continue adds only the features not yet
+  added. Shorter 429s are waited out (`Retry-After`, else 1, 2, 4, 8, 16 s) with a message.
 
 ## Try it without an Onshape account
 
 ```
 cd onshape-app
-npm test                    # 23 tests: golden bundles from tests/bundles/, fake Onshape, worker
+npm test                    # 25 tests: golden bundles from tests/bundles/, fake Onshape, worker
 node test/dev-server.mjs    # the real worker against a fake Onshape on localhost:8787 / :8788
 ```
 
 The dev server prints a panel URL with made-up document ids. "Sign in" goes through the fake OAuth flow, and
-Insert builds the tree in the fake server's memory (`http://localhost:8788/_fake/state` shows it).
+Add features builds the tree in the fake server's memory (`http://localhost:8788/_fake/state` shows it).
+`http://localhost:8788/_fake/reset?volume=<mm³>&fail=<feature>&error=<text>&revokeAfter=<n>` starts a fresh
+Part Studio and can make a feature fail or take the app's access away after n features.
 
 ## First test in Onshape with a local worker
 
@@ -90,9 +100,9 @@ if the browser cut the link between them. Deployed on https, the sign-in stays i
 5. **Test it privately** (calls count against your own allocation while the app is private): the panel only
    shows once you are subscribed, and subscribing needs a store entry. A private store entry with Team visibility
    "No Team" and one free plan was enough to subscribe on the owner's own account (Education plan, 2026-12-23).
-   Then open a Part Studio, open the panel, sign in, insert `test/bundles/plate.json`: 7 features, 11 requests,
-   23244.385 mm³.
-6. **Make it public**: store entry (description, screenshots), get the Developer Agreement from Developer
+   Then open a Part Studio, open the panel, sign in, add `test/bundles/plate.json`: 7 features, 12 requests
+   (11 before the volume was also read first), 23244.385 mm³.
+6. **Make it public**: store entry (drafts and the review checklist in [`store/STORE.md`](store/STORE.md)), get the Developer Agreement from Developer
    Relations (DocuSign), then *Request to make store entry public*. Review wants reviewer access, a short
    tutorial from sign-in onwards, and a reason for each permission
    ([launch checklist](https://onshape-public.github.io/docs/app-store/checklist)). Once it is public, its calls
@@ -106,7 +116,7 @@ if the browser cut the link between them. Deployed on https, the sign-in stays i
   sketches (whether evalFeatureScript returns the face's x-axis in the shape `simplify` expects) and the deployed,
   https worker with in-panel sign-in.
 - Enterprise domains (`<company>.onshape.com`) are not handled: the worker talks to `cad.onshape.com`.
-- No refresh tokens: after an hour, sign in again (features already added stay).
+- No refresh tokens: after an hour, sign in again and press Continue.
 - Features already in the Part Studio are left alone; the bundle is added at the rollback bar.
 
 ## Where things come from
