@@ -1,14 +1,16 @@
-/* fsgen's own look: neutral greys with a teal accent. Light and dark follow the system setting. */
+/* Shapetree's look (opencraft, crates/look/themes/opencraft-light.json): white panels, cool greys, one calm
+   blue. Shapetree has no dark theme of its own yet; the dark values start from its web app colours
+   (#1f232b, #343840). Light and dark follow the system setting. */
 :root {
   color-scheme: light dark;
-  --fg: #1f2328;
-  --muted: #646b76;
+  --fg: #2b2f36;
+  --muted: #6d7480;
   --bg: #ffffff;
-  --panel: #f6f7f9;
-  --line: #dde1e6;
-  --accent: #0f766e;
+  --panel: #f3f4f6;
+  --line: #dadde2;
+  --accent: #1f6fd1;
   --accent-fg: #ffffff;
-  --accent-soft: #e6f4f2;
+  --accent-soft: #dbe8fa;
   --ok: #1a7f37;
   --warn: #9a6700;
   --err: #c62828;
@@ -16,14 +18,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fg: #e4e7eb;
-    --muted: #9aa1ab;
-    --bg: #1b1e23;
-    --panel: #23272e;
-    --line: #353b44;
-    --accent: #2bb3a3;
-    --accent-fg: #0b1513;
-    --accent-soft: #173431;
+    --fg: #e3e6ea;
+    --muted: #9aa2ad;
+    --bg: #1f232b;
+    --panel: #262a32;
+    --line: #343840;
+    --accent: #4f8fe0;
+    --accent-fg: #ffffff;
+    --accent-soft: #24344a;
     --ok: #4cc472;
     --warn: #e0b341;
     --err: #ff7a7a;
@@ -39,7 +41,7 @@ body {
 }
 main { padding: 12px; max-width: 520px; }
 header { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
-header img { flex: none; border-radius: 6px; }
+header img { flex: none; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
 h1 { font-size: 15px; font-weight: 600; margin: 2px 0 2px; }
 h2 { font-size: 13px; font-weight: 600; margin: 0; }
 p { margin: 0; }
