@@ -16,6 +16,11 @@
   for an app that inserts them itself (an Onshape App Store app's calls don't count against the allocation).
   Features refer to earlier ones by `{{fid:NAME}}` tokens; face sketches carry four pre-turned variants. Format in
   `docs/REFERENCE.md`; golden bundles in `tests/bundles/`.
+- **Tree JSON** (`fsgen studio tree`, `fsgen studio from-tree`): the feature tree as documented JSON (variables,
+  sketches with every constraint a push would send, extrudes) for another CAD program to open as editable features,
+  written for Shapetree's File > Open, and back to a script. Every example round-trips to the same part; AI-written
+  sketches come out fully constrained with fsgen's generated constraints. Format in `docs/REFERENCE.md`; golden
+  trees in `tests/trees/`.
 
 ### Fixed
 

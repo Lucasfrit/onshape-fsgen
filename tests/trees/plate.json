@@ -1,0 +1,300 @@
+{
+ "format": "fsgen-tree/1",
+ "name": "plate",
+ "fsgenVersion": "0.2.0",
+ "script": "plate.fs",
+ "units": {
+  "length": "mm",
+  "angle": "deg"
+ },
+ "variables": [
+  {
+   "name": "width",
+   "type": "LENGTH",
+   "expression": "80 mm",
+   "value": 80.0,
+   "description": ""
+  },
+  {
+   "name": "depth",
+   "type": "LENGTH",
+   "expression": "50 mm",
+   "value": 50.0,
+   "description": ""
+  },
+  {
+   "name": "thickness",
+   "type": "LENGTH",
+   "expression": "6 mm",
+   "value": 6.0,
+   "description": ""
+  },
+  {
+   "name": "holeDiameter",
+   "type": "LENGTH",
+   "expression": "5.5 mm",
+   "value": 5.5,
+   "description": ""
+  },
+  {
+   "name": "holeInset",
+   "type": "LENGTH",
+   "expression": "8 mm",
+   "value": 8.0,
+   "description": ""
+  }
+ ],
+ "features": [
+  {
+   "type": "sketch",
+   "name": "Plate sketch",
+   "line": 13,
+   "plane": "Top",
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "outline.bottom",
+     "kind": "line",
+     "start": [
+      -40.0,
+      -25.0
+     ],
+     "end": [
+      40.0,
+      -25.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.right",
+     "kind": "line",
+     "start": [
+      40.0,
+      -25.0
+     ],
+     "end": [
+      40.0,
+      25.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.top",
+     "kind": "line",
+     "start": [
+      40.0,
+      25.0
+     ],
+     "end": [
+      -40.0,
+      25.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.left",
+     "kind": "line",
+     "start": [
+      -40.0,
+      25.0
+     ],
+     "end": [
+      -40.0,
+      -25.0
+     ],
+     "construction": false,
+     "of": "outline"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_outline_bottom_start_outline_left_end",
+     "type": "COINCIDENT",
+     "first": "outline.bottom.start",
+     "second": "outline.left.end"
+    },
+    {
+     "id": "co_outline_bottom_end_outline_right_start",
+     "type": "COINCIDENT",
+     "first": "outline.bottom.end",
+     "second": "outline.right.start"
+    },
+    {
+     "id": "co_outline_right_end_outline_top_start",
+     "type": "COINCIDENT",
+     "first": "outline.right.end",
+     "second": "outline.top.start"
+    },
+    {
+     "id": "co_outline_top_end_outline_left_start",
+     "type": "COINCIDENT",
+     "first": "outline.top.end",
+     "second": "outline.left.start"
+    },
+    {
+     "id": "h_outline_bottom",
+     "type": "HORIZONTAL",
+     "first": "outline.bottom"
+    },
+    {
+     "id": "h_outline_top",
+     "type": "HORIZONTAL",
+     "first": "outline.top"
+    },
+    {
+     "id": "v_outline_right",
+     "type": "VERTICAL",
+     "first": "outline.right"
+    },
+    {
+     "id": "v_outline_left",
+     "type": "VERTICAL",
+     "first": "outline.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "outline.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width / 2 - (-#width / 2)",
+      "value": 80.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "outline.right.start",
+     "second": "outline.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#depth / 2 - (-#depth / 2)",
+      "value": 50.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#width / 2)",
+      "value": 40.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#depth / 2)",
+      "value": 25.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Plate",
+   "line": 16,
+   "sketch": "Plate sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#thickness",
+    "value": 6.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Hole sketch",
+   "line": 21,
+   "plane": "Top",
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "hole",
+     "kind": "circle",
+     "center": [
+      -32.0,
+      -17.0
+     ],
+     "radius": 2.75,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "hole",
+     "value": {
+      "expression": "2 * (#holeDiameter / 2)",
+      "value": 5.5
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "hole.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#width / 2 + #holeInset)",
+      "value": 32.0
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "DISTANCE",
+     "first": "hole.center",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#depth / 2 + #holeInset)",
+      "value": 17.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Hole",
+   "line": 24,
+   "sketch": "Hole sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "THROUGH_ALL",
+   "depth": null,
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Plate"
+   ],
+   "secondDirection": null
+  }
+ ],
+ "stoppedAt": {
+  "name": "Mirror holes X",
+  "type": "mirror",
+  "line": 31,
+  "reason": "mirror is not covered yet"
+ }
+}

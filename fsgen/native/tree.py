@@ -1,0 +1,356 @@
+"""Tree JSON (`fsgen studio tree`): a Part Studio script as a documented feature tree another CAD program can open.
+
+Format `fsgen-tree/1`, described in docs/REFERENCE.md ("Tree JSON"). It holds the variables, the sketches with every
+constraint the push would send (the script's own, or the ones fsgen generates) and the extrudes, so a CAD program
+such as Shapetree can open a tree an AI wrote for fsgen as editable features. `from_tree` turns the JSON back into a
+script; the tests check that the round trip builds the same part.
+
+Covered: variables, sketches on Top/Front/Right, extrudes (BLIND / THROUGH_ALL, symmetric, second direction,
+scopes). The first other feature stops the tree (`stoppedAt`); the features before it are still written.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import math
+import operator
+import re
+
+from ..fslite.values import EnumVal, Q, expr_of, mag
+from .build import sketch_json
+from .constraints import point_id
+from .script import DEFAULT_PLANES, FeatureRec, QText, TraceResult
+
+FORMAT = "fsgen-tree/1"
+UNIT_SI = {"mm": 1e-3, "cm": 1e-2, "m": 1.0, "in": 0.0254, "deg": math.pi / 180}
+FS_UNITS = {"mm": "millimeter", "cm": "centimeter", "m": "meter", "in": "inch", "deg": "degree"}
+EXTRUDE_KEYS = {"entities", "operationType", "endBound", "depth", "oppositeDirection", "symmetric",
+                "hasSecondDirection", "secondDirectionBound", "secondDirectionDepth", "defaultScope", "booleanScope"}
+
+
+class TreeError(Exception):
+    pass
+
+
+# ------------------------------------------------------------------ Onshape expressions -> numbers
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+        ast.Pow: operator.pow}
+_FUNCS = {"sqrt": math.sqrt, "abs": abs, "sin": math.sin, "cos": math.cos, "tan": math.tan}
+
+
+def evaluate(expr: str, values: dict[str, float]) -> float:
+    """Value (SI: m, rad) of an Onshape expression like "#width / 2 + 5 mm"; `values` are SI too."""
+    py = re.sub(r"#(\w+)", lambda m: f"__v_{m.group(1)}", expr)
+    py = re.sub(r"(?<![\w.])(\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*(mm|cm|m|in|deg)\b",
+                lambda m: f"({m.group(1)} * {UNIT_SI[m.group(2)]!r})", py)
+    py = py.replace("^", "**")
+    try:
+        node = ast.parse(py, mode="eval").body
+    except SyntaxError as e:
+        raise TreeError(f"cannot read expression {expr!r}") from e
+
+    def ev(n):
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
+            return float(n.value)
+        if isinstance(n, ast.Name) and n.id.startswith("__v_"):
+            name = n.id[4:]
+            if name not in values:
+                raise TreeError(f"expression {expr!r} uses unknown variable #{name}")
+            return values[name]
+        if isinstance(n, ast.BinOp) and type(n.op) in _OPS:
+            return _OPS[type(n.op)](ev(n.left), ev(n.right))
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.USub, ast.UAdd)):
+            return -ev(n.operand) if isinstance(n.op, ast.USub) else ev(n.operand)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FUNCS and len(n.args) == 1:
+            return float(_FUNCS[n.func.id](ev(n.args[0])))
+        raise TreeError(f"expression {expr!r}: unsupported syntax")
+    return ev(node)
+
+
+def _shown(v: float, kind: str) -> float:
+    """SI value as written in the tree: mm for lengths, degrees for angles."""
+    x = v * 1000 if kind == "LENGTH" else math.degrees(v) if kind == "ANGLE" else v
+    return round(x, 9) + 0.0
+
+
+def _mm(a) -> list[float]:
+    return [round(float(c) * 1000, 9) + 0.0 for c in a]
+
+
+# ------------------------------------------------------------------ script -> tree
+class _Stop(Exception):
+    pass
+
+
+def _ref_name(text: str) -> str | None:
+    m = re.fullmatch(r'makeId\("@@(.+?)@@"\)', text.strip())
+    return m.group(1) if m else None
+
+
+def _split_top(args: str) -> list[str]:
+    out, depth, cur = [], 0, ""
+    for ch in args:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def _regions(q: QText, sketches: set[str]) -> tuple[str, dict]:
+    """(sketch name, regions) of an extrude's "entities" query."""
+    text = q.text
+    m = re.fullmatch(r"qSketchRegion\((.+?)(?:, (true|false))?\)", text)
+    if m and _ref_name(m.group(1)) in sketches:
+        return _ref_name(m.group(1)), {"kind": "outer" if m.group(2) == "true" else "all"}
+    m = re.fullmatch(r"qUnion\(\[(.*)\]\)", text)
+    parts = _split_top(m.group(1)) if m else [text]
+    sketch, points = None, []
+    for p in parts:
+        m = re.fullmatch(r"qContainsPoint\(qSketchRegion\((.+?)\), vector\(([^)]*)\) \* millimeter\)", p)
+        if not m or _ref_name(m.group(1)) not in sketches:
+            raise _Stop(f"regions {text} are not covered (use all regions, outer regions or qContainsPoint)")
+        name = _ref_name(m.group(1))
+        if sketch not in (None, name):
+            raise _Stop("regions from more than one sketch are not covered yet")
+        sketch = name
+        points.append([float(c) + 0.0 for c in m.group(2).split(",")])
+    return sketch, {"kind": "points", "points": points}
+
+
+def _scope(q: QText) -> list[str]:
+    m = re.fullmatch(r"qUnion\(\[(.*)\]\)", q.text)
+    parts = _split_top(m.group(1)) if m else [q.text]
+    names = []
+    for p in parts:
+        m = re.fullmatch(r"qCreatedBy\((.+?), EntityType\.BODY\)", p)
+        if not m or _ref_name(m.group(1)) is None:
+            raise _Stop(f"boolean scope {q.text} is not covered (use bodies of features)")
+        names.append(_ref_name(m.group(1)))
+    return names
+
+
+class TreeWriter:
+    def __init__(self, tr: TraceResult):
+        self.tr = tr
+        self.values: dict[str, float] = {}  # variable -> SI value
+        self.sketches: set[str] = set()
+        self.features: set[str] = set()
+
+    def quantity(self, expr: str, kind: str) -> dict:
+        return {"expression": expr, "value": _shown(evaluate(expr, self.values), kind)}
+
+    def variables(self) -> list[dict]:
+        out = []
+        for v in self.tr.variable_list:
+            si = evaluate(v["expression"], self.values)
+            self.values[v["name"]] = si
+            out.append({"name": v["name"], "type": v["type"], "expression": v["expression"],
+                        "value": _shown(si, v["type"]), "description": v.get("description", "")})
+        return out
+
+    def sketch(self, rec: FeatureRec) -> dict:
+        sk = rec.sketch
+        if sk.plane_name not in DEFAULT_PLANES:
+            raise _Stop("sketches on offset planes or part faces are not covered yet")
+        ents = []
+        for e in sk.entities:
+            g = e.geom
+            base = {"id": e.name, "kind": e.kind}
+            if e.kind == "line":
+                base.update(start=_mm(g["p0"].a), end=_mm(g["p1"].a))
+            elif e.kind == "circle":
+                base.update(center=_mm(g["c"].a), radius=round(mag(g["r"]) * 1000, 9) + 0.0)
+            elif e.kind == "arc":
+                tm = (g["t0"] + g["t1"]) / 2
+                mid = [g["cx"] + g["r"] * math.cos(tm), g["cy"] + g["r"] * math.sin(tm)]
+                base.update(start=_mm(g["p0"].a), mid=_mm(mid), end=_mm(g["p1"].a), center=_mm([g["cx"], g["cy"]]),
+                            radius=round(g["r"] * 1000, 9) + 0.0)
+            else:
+                base.update(position=_mm(g["p"].a))
+            base.update(construction=e.construction, of=e.parent)
+            ents.append(base)
+        cons, used = [], set()
+        for c in sketch_json(sk, {})["constraints"]:  # what a push sends: the script's own, or fsgen's
+            p = {q["parameterId"]: q for q in c["parameters"]}
+            cid = re.sub(r"\W", "_", c["entityId"])
+            while cid in used:
+                cid += "_"
+            used.add(cid)
+            out = {"id": cid, "type": c["constraintType"], "first": point_id(sk, p["localFirst"]["value"])}
+            if "localSecond" in p:
+                out["second"] = point_id(sk, p["localSecond"]["value"])
+            elif "externalSecond" in p:
+                out["second"] = "origin"
+            if c["constraintType"] == "DISTANCE":
+                out["direction"] = p["direction"]["value"] if "direction" in p else "MINIMUM"
+            if "length" in p:
+                out["value"] = self.quantity(p["length"]["expression"], "LENGTH")
+            elif "angle" in p:
+                out["value"] = self.quantity(p["angle"]["expression"], "ANGLE")
+            cons.append(out)
+        self.sketches.add(rec.name)
+        return {"type": "sketch", "name": rec.name, "line": rec.line, "plane": sk.plane_name,
+                "constraintsFrom": "script" if sk.constraints else "fsgen", "entities": ents, "constraints": cons}
+
+    def extrude(self, rec: FeatureRec) -> dict:
+        p = rec.params
+        extra = set(p) - EXTRUDE_KEYS
+        if extra:
+            raise _Stop(f"extrude options {sorted(extra)} are not covered yet")
+        sketch, regions = _regions(p["entities"], self.sketches)
+        bound = p["endBound"].name if isinstance(p.get("endBound"), EnumVal) else "BLIND"
+        if bound not in ("BLIND", "THROUGH_ALL"):
+            raise _Stop(f"end bound {bound} is not covered yet")
+        op = p["operationType"].name if isinstance(p.get("operationType"), EnumVal) else "NEW"
+        out = {"type": "extrude", "name": rec.name, "line": rec.line, "sketch": sketch, "regions": regions,
+               "operation": op, "endBound": bound,
+               "depth": self.quantity(expr_of(p.get("depth", Q(0.025, (1, 0)))), "LENGTH") if bound == "BLIND" else None,
+               "oppositeDirection": bool(p.get("oppositeDirection", False)), "symmetric": bool(p.get("symmetric", False)),
+               "scope": None, "secondDirection": None}
+        if p.get("hasSecondDirection"):
+            b2 = p["secondDirectionBound"].name if isinstance(p.get("secondDirectionBound"), EnumVal) else "BLIND"
+            if b2 not in ("BLIND", "THROUGH_ALL"):
+                raise _Stop(f"second direction bound {b2} is not covered yet")
+            out["secondDirection"] = {"endBound": b2, "depth": self.quantity(
+                expr_of(p.get("secondDirectionDepth", Q(0.025, (1, 0)))), "LENGTH") if b2 == "BLIND" else None}
+        if op != "NEW" and p.get("defaultScope") is False:
+            out["scope"] = _scope(p["booleanScope"]) if p.get("booleanScope") is not None else []
+            unknown = [n for n in out["scope"] if n not in self.features]
+            if unknown:
+                raise _Stop(f"boolean scope names {unknown}, which are not earlier features")
+        return out
+
+    def write(self, name: str, script: str = "", fsgen_version: str = "unknown") -> dict:
+        tree = {"format": FORMAT, "name": name, "fsgenVersion": fsgen_version, "script": script,
+                "units": {"length": "mm", "angle": "deg"}, "variables": self.variables(), "features": [],
+                "stoppedAt": None}
+        for rec in self.tr.features:
+            try:
+                if rec.feature_type == "newSketch":
+                    f = self.sketch(rec)
+                elif rec.feature_type == "extrude":
+                    f = self.extrude(rec)
+                else:
+                    raise _Stop(f"{rec.feature_type} is not covered yet")
+            except _Stop as e:
+                tree["stoppedAt"] = {"name": rec.name, "type": rec.feature_type, "line": rec.line, "reason": str(e)}
+                break
+            tree["features"].append(f)
+            self.features.add(rec.name)
+        return tree
+
+
+def to_tree(tr: TraceResult, name: str, script: str = "") -> dict:
+    if not tr.ok:
+        raise TreeError(f"script error: {tr.error}")
+    if any(f.feature_type == "assignVariable" for f in tr.features):
+        raise TreeError("trace the script with variables in a Variable Studio (variables_mode \"studio\")")
+    from .bundle import _fsgen_version
+    return TreeWriter(tr).write(name, script, _fsgen_version())
+
+
+# ------------------------------------------------------------------ tree -> script
+def fs_expr(expr: str) -> str:
+    """Onshape expression -> script expression ("#w - 20 mm" -> "#w - (20 * millimeter)")."""
+    return re.sub(r"(?<![\w.])(\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*(mm|cm|m|in|deg)\b",
+                  lambda m: f"({m.group(1)} * {FS_UNITS[m.group(2)]})", expr)
+
+
+def _n(v: float) -> str:
+    return f"{float(v):.12g}"
+
+
+def _pt(p) -> str:
+    return f"vector({_n(p[0])}, {_n(p[1])}) * millimeter"
+
+
+def from_tree(tree: dict) -> str:
+    """A Part Studio script that builds the tree (sketches as separate segments with every constraint)."""
+    if tree.get("format") != FORMAT:
+        raise TreeError(f"not an {FORMAT} file (format: {tree.get('format')!r})")
+    out = ["FeatureScript 3083;", 'import(path : "onshape/std/common.fs", version : "3083.0");', "",
+           f"// {tree.get('name', '')}: written by fsgen from a tree JSON (fsgen studio from-tree)",
+           "export function build(context is Context, id is Id)", "{"]
+    for v in tree.get("variables", []):
+        desc = f", {json.dumps(v['description'])}" if v.get("description") else ""
+        out.append(f'    variable(context, {json.dumps(v["name"])}, {fs_expr(v["expression"])}{desc});')
+    origin = 'qCreatedBy(makeId("Origin"), EntityType.VERTEX)'
+    for i, f in enumerate(tree.get("features", [])):
+        name = json.dumps(f["name"])
+        if f["type"] == "sketch":
+            var = f"sketch{i}"
+            out.append(f'    var {var} = newSketch(context, id + {name}, {{ "sketchPlane" : '
+                       f'qCreatedBy(makeId("{f["plane"]}"), EntityType.FACE) }});')
+            for e in f["entities"]:
+                eid = json.dumps(e["id"].replace(".", "_"))
+                c = ', "construction" : true' if e.get("construction") else ""
+                if e["kind"] == "line":
+                    out.append(f'    skLineSegment({var}, {eid}, {{ "start" : {_pt(e["start"])}, "end" : {_pt(e["end"])}{c} }});')
+                elif e["kind"] == "circle":
+                    out.append(f'    skCircle({var}, {eid}, {{ "center" : {_pt(e["center"])}, '
+                               f'"radius" : {_n(e["radius"])} * millimeter{c} }});')
+                elif e["kind"] == "arc":
+                    out.append(f'    skArc({var}, {eid}, {{ "start" : {_pt(e["start"])}, "mid" : {_pt(e["mid"])}, '
+                               f'"end" : {_pt(e["end"])}{c} }});')
+                elif e["kind"] == "point":
+                    out.append(f'    skPoint({var}, {eid}, {{ "position" : {_pt(e["position"])}{c} }});')
+                else:
+                    raise TreeError(f"sketch {f['name']}: unknown entity kind {e['kind']!r}")
+
+            def ref(r):
+                ent, _, part = r.rpartition(".") if r.rpartition(".")[2] in ("start", "end", "center") else (r, "", "")
+                return (ent.replace(".", "_") + "." + part) if part else r.replace(".", "_")
+            for c in f["constraints"]:
+                m = [f'"constraintType" : ConstraintType.{c["type"]}', f'"localFirst" : {json.dumps(ref(c["first"]))}']
+                if c.get("second") == "origin":
+                    m.append(f'"externalSecond" : {origin}')
+                elif c.get("second"):
+                    m.append(f'"localSecond" : {json.dumps(ref(c["second"]))}')
+                if c["type"] == "DISTANCE" and c.get("direction", "MINIMUM") != "MINIMUM":
+                    m.append(f'"direction" : DimensionDirection.{c["direction"]}')
+                if c.get("value"):
+                    key = "angle" if c["type"] == "ANGLE" else "length"
+                    m.append(f'"{key}" : {fs_expr(c["value"]["expression"])}')
+                out.append(f'    skConstraint({var}, {json.dumps(c["id"])}, {{ {", ".join(m)} }});')
+            out.append(f"    skSolve({var});")
+        elif f["type"] == "extrude":
+            sk = f'id + {json.dumps(f["sketch"])}'
+            r = f["regions"]
+            if r["kind"] == "all":
+                ents = f"qSketchRegion({sk})"
+            elif r["kind"] == "outer":
+                ents = f"qSketchRegion({sk}, true)"
+            else:
+                qs = [f"qContainsPoint(qSketchRegion({sk}), vector({', '.join(_n(c) for c in p)}) * millimeter)"
+                      for p in r["points"]]
+                ents = qs[0] if len(qs) == 1 else f"qUnion([{', '.join(qs)}])"
+            m = [f'"entities" : {ents}', f'"operationType" : NewBodyOperationType.{f["operation"]}',
+                 f'"endBound" : BoundingType.{f["endBound"]}']
+            if f.get("depth"):
+                m.append(f'"depth" : {fs_expr(f["depth"]["expression"])}')
+            if f.get("oppositeDirection"):
+                m.append('"oppositeDirection" : true')
+            if f.get("symmetric"):
+                m.append('"symmetric" : true')
+            if f.get("secondDirection"):
+                s2 = f["secondDirection"]
+                m += ['"hasSecondDirection" : true', f'"secondDirectionBound" : BoundingType.{s2["endBound"]}']
+                if s2.get("depth"):
+                    m.append(f'"secondDirectionDepth" : {fs_expr(s2["depth"]["expression"])}')
+            if f.get("scope") is not None:
+                bodies = [f'qCreatedBy(id + {json.dumps(n)}, EntityType.BODY)' for n in f["scope"]]
+                scope = bodies[0] if len(bodies) == 1 else f"qUnion([{', '.join(bodies)}])"
+                m += ['"defaultScope" : false', f'"booleanScope" : {scope}']
+            out.append(f'    extrude(context, id + {name}, {{ {", ".join(m)} }});')
+        else:
+            raise TreeError(f"feature {f['name']}: type {f['type']!r} is not covered")
+    out.append("}")
+    return "\n".join(out) + "\n"

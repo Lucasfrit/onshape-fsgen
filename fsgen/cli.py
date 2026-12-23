@@ -177,10 +177,52 @@ def bundle_command(path, args) -> int:
     return 0
 
 
+def tree_command(path, args) -> int:
+    """Write the script as a tree JSON another CAD program can open as editable features (0 API calls)."""
+    from .native.script import trace as _trace
+    from .native.tree import TreeError, to_tree
+
+    try:
+        t = to_tree(_trace(path.read_text(), "studio"), args.name or path.stem, path.name)
+    except TreeError as e:
+        print(f"tree not possible: {e}")
+        return 1
+    out = Path(args.out) if args.out else Path("out") / "tree" / f"{path.stem}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(t, indent=1) + "\n")
+    print(f"wrote {out}: {len(t['variables'])} variables, {len(t['features'])} features (0 Onshape calls)")
+    if t["stoppedAt"]:
+        s = t["stoppedAt"]
+        print(f"stopped at \"{s['name']}\" ({s['type']}, line {s['line']}): {s['reason']}; the features before it "
+              "are in the file")
+    return 0
+
+
+def from_tree_command(args) -> int:
+    """Tree JSON -> Part Studio script, checked by tracing it."""
+    from .native.script import trace as _trace
+    from .native.tree import TreeError, from_tree
+
+    path = Path(args.file)
+    try:
+        src = from_tree(json.loads(path.read_text()))
+    except (TreeError, ValueError, KeyError) as e:
+        print(f"cannot read {path}: {e}")
+        return 1
+    out = Path(args.out) if args.out else Path("out") / "tree" / f"{path.stem}.fs"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(src)
+    tr = _trace(src)
+    print(f"wrote {out}" + ("" if tr.ok else f" (script error: {tr.error})"))
+    return 0 if tr.ok else 1
+
+
 def cmd_studio(args):
     from .native import build as nb
     from .native.script import trace
 
+    if args.action == "from-tree":
+        return from_tree_command(args)
     path = Path(args.file)
     tr = trace(path.read_text())
     if not tr.ok:
@@ -204,6 +246,8 @@ def cmd_studio(args):
         return paste_command(path, tr, args)
     if args.action == "bundle":
         return bundle_command(path, args)
+    if args.action == "tree":
+        return tree_command(path, args)
     if args.action in ("fit", "view"):
         return fit_view_command(path, tr, args)
     if args.action in ("check", "build"):
@@ -446,15 +490,16 @@ def main(argv=None):
     g.set_defaults(fn=cmd_generate)
 
     s = sub.add_parser("studio", help="native Part Studio scripts: check or push to Onshape")
-    s.add_argument("action", choices=["check", "build", "fit", "view", "paste", "bundle", "push"],
+    s.add_argument("action", choices=["check", "build", "fit", "view", "paste", "bundle", "tree", "from-tree", "push"],
                    help="check: trace + local build + print check (0 calls); build: also export STEP/STL/PNG "
                         "locally; fit: assembled-position interference check from <file>.fit.toml (0 calls); "
                         "view: interactive 3D viewer HTML (0 calls); paste: custom feature to paste into Onshape "
                         "(0 calls); bundle: the requests a push would send, as a file for an app to insert "
-                        "(0 calls); push: native tree via the API")
+                        "(0 calls); tree: the feature tree as JSON for another CAD program, e.g. Shapetree (0 calls); "
+                        "from-tree: such a JSON back to a script; push: native tree via the API")
     s.add_argument("file")
     s.add_argument("--name", help="Part Studio name (default: file name)")
-    s.add_argument("--out", help="bundle: output file (default out/bundle/<name>.json)")
+    s.add_argument("--out", help="bundle/tree/from-tree: output file (default under out/)")
     s.add_argument("--variables", choices=["studio", "tree"], default="studio",
                    help="bundle: variables in one Variable Studio (default) or as Variable features in the tree")
     s.add_argument("--fresh", action="store_true", help="create a new Part Studio instead of updating")

@@ -1,0 +1,318 @@
+{
+ "format": "fsgen-tree/1",
+ "name": "constrained_bracket",
+ "fsgenVersion": "0.2.0",
+ "script": "constrained_bracket.fs",
+ "units": {
+  "length": "mm",
+  "angle": "deg"
+ },
+ "variables": [
+  {
+   "name": "width",
+   "type": "LENGTH",
+   "expression": "60 mm",
+   "value": 60.0,
+   "description": ""
+  },
+  {
+   "name": "height",
+   "type": "LENGTH",
+   "expression": "40 mm",
+   "value": 40.0,
+   "description": ""
+  },
+  {
+   "name": "wall",
+   "type": "LENGTH",
+   "expression": "8 mm",
+   "value": 8.0,
+   "description": ""
+  },
+  {
+   "name": "holeDiameter",
+   "type": "LENGTH",
+   "expression": "6 mm",
+   "value": 6.0,
+   "description": ""
+  },
+  {
+   "name": "thickness",
+   "type": "LENGTH",
+   "expression": "10 mm",
+   "value": 10.0,
+   "description": ""
+  }
+ ],
+ "features": [
+  {
+   "type": "sketch",
+   "name": "Profile",
+   "line": 14,
+   "plane": "Top",
+   "constraintsFrom": "script",
+   "entities": [
+    {
+     "id": "l1",
+     "kind": "line",
+     "start": [
+      0.0,
+      0.0
+     ],
+     "end": [
+      60.0,
+      0.0
+     ],
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "l2",
+     "kind": "line",
+     "start": [
+      60.0,
+      0.0
+     ],
+     "end": [
+      60.0,
+      8.0
+     ],
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "l3",
+     "kind": "line",
+     "start": [
+      60.0,
+      8.0
+     ],
+     "end": [
+      8.0,
+      8.0
+     ],
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "l4",
+     "kind": "line",
+     "start": [
+      8.0,
+      8.0
+     ],
+     "end": [
+      8.0,
+      40.0
+     ],
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "l5",
+     "kind": "line",
+     "start": [
+      8.0,
+      40.0
+     ],
+     "end": [
+      0.0,
+      40.0
+     ],
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "l6",
+     "kind": "line",
+     "start": [
+      0.0,
+      40.0
+     ],
+     "end": [
+      0.0,
+      0.0
+     ],
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "c1",
+     "kind": "circle",
+     "center": [
+      40.0,
+      4.0
+     ],
+     "radius": 3.0,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "k1",
+     "type": "COINCIDENT",
+     "first": "l1.end",
+     "second": "l2.start"
+    },
+    {
+     "id": "k2",
+     "type": "COINCIDENT",
+     "first": "l2.end",
+     "second": "l3.start"
+    },
+    {
+     "id": "k3",
+     "type": "COINCIDENT",
+     "first": "l3.end",
+     "second": "l4.start"
+    },
+    {
+     "id": "k4",
+     "type": "COINCIDENT",
+     "first": "l4.end",
+     "second": "l5.start"
+    },
+    {
+     "id": "k5",
+     "type": "COINCIDENT",
+     "first": "l5.end",
+     "second": "l6.start"
+    },
+    {
+     "id": "k6",
+     "type": "COINCIDENT",
+     "first": "l6.end",
+     "second": "l1.start"
+    },
+    {
+     "id": "k7",
+     "type": "COINCIDENT",
+     "first": "l1.start",
+     "second": "origin"
+    },
+    {
+     "id": "h1",
+     "type": "HORIZONTAL",
+     "first": "l1"
+    },
+    {
+     "id": "h2",
+     "type": "HORIZONTAL",
+     "first": "l3"
+    },
+    {
+     "id": "h3",
+     "type": "HORIZONTAL",
+     "first": "l5"
+    },
+    {
+     "id": "v1",
+     "type": "VERTICAL",
+     "first": "l2"
+    },
+    {
+     "id": "v2",
+     "type": "VERTICAL",
+     "first": "l4"
+    },
+    {
+     "id": "v3",
+     "type": "VERTICAL",
+     "first": "l6"
+    },
+    {
+     "id": "d1",
+     "type": "LENGTH",
+     "first": "l1",
+     "value": {
+      "expression": "#width",
+      "value": 60.0
+     }
+    },
+    {
+     "id": "d2",
+     "type": "LENGTH",
+     "first": "l6",
+     "value": {
+      "expression": "#height",
+      "value": 40.0
+     }
+    },
+    {
+     "id": "d3",
+     "type": "DISTANCE",
+     "first": "l1",
+     "second": "l3",
+     "direction": "MINIMUM",
+     "value": {
+      "expression": "#wall",
+      "value": 8.0
+     }
+    },
+    {
+     "id": "d4",
+     "type": "DISTANCE",
+     "first": "l6",
+     "second": "l4",
+     "direction": "MINIMUM",
+     "value": {
+      "expression": "#wall",
+      "value": 8.0
+     }
+    },
+    {
+     "id": "d5",
+     "type": "DIAMETER",
+     "first": "c1",
+     "value": {
+      "expression": "#holeDiameter",
+      "value": 6.0
+     }
+    },
+    {
+     "id": "d6",
+     "type": "DISTANCE",
+     "first": "c1.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width - 20 mm",
+      "value": 40.0
+     }
+    },
+    {
+     "id": "m1",
+     "type": "DISTANCE",
+     "first": "c1.center",
+     "second": "l1",
+     "direction": "MINIMUM",
+     "value": {
+      "expression": "#wall / 2",
+      "value": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Bracket",
+   "line": 47,
+   "sketch": "Profile",
+   "regions": {
+    "kind": "outer"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#thickness",
+    "value": 10.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": null
+  }
+ ],
+ "stoppedAt": null
+}

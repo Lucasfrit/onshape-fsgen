@@ -1,0 +1,115 @@
+"""Tree JSON (`fsgen studio tree` / `from-tree`): a script as a feature tree another CAD program opens (offline)."""
+import json
+import math
+from pathlib import Path
+
+import pytest
+
+from fsgen.native.local import build_local
+from fsgen.native.script import trace
+from fsgen.native.tree import FORMAT, TreeError, evaluate, from_tree, to_tree
+
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = ROOT / "examples" / "native"
+GOLDEN = Path(__file__).resolve().parent / "trees"
+ALL = sorted(p for p in EXAMPLES.rglob("*.fs"))
+
+
+def volume(tr):
+    loc = build_local(tr)
+    assert loc.ok, loc.error
+    return loc.metrics()["volume_mm3"]
+
+
+@pytest.mark.parametrize("case", ["plate", "l_bracket", "constrained_bracket"])
+def test_golden_trees_are_current(case):
+    """tests/trees/*.json are what Shapetree's File > Open is tested against. Regenerate after a deliberate change
+    with `fsgen studio tree examples/native/<case>.fs --out tests/trees/<case>.json`."""
+    t = to_tree(trace((EXAMPLES / f"{case}.fs").read_text()), case, f"{case}.fs")
+    golden = json.loads((GOLDEN / f"{case}.json").read_text())
+    t.pop("fsgenVersion"), golden.pop("fsgenVersion")
+    assert t == golden
+
+
+@pytest.mark.parametrize("path", ALL, ids=lambda p: p.stem)
+def test_round_trip_builds_the_same_part(path):
+    """Every example: script -> tree -> script builds what the original builds up to where the tree stopped, and
+    every sketch comes back with constraints that its geometry satisfies."""
+    src = path.read_text()
+    tr = trace(src)
+    t = to_tree(tr, path.stem)
+    assert t["format"] == FORMAT
+    back = trace(from_tree(json.loads(json.dumps(t))))
+    assert back.ok, back.error
+    tr.features = tr.features[:len(t["features"])]
+    assert [f.name for f in back.features] == [f.name for f in tr.features]
+    if any(f.feature_type == "extrude" for f in tr.features):
+        assert volume(back) == pytest.approx(volume(tr), rel=1e-9, abs=1e-6)
+    for f in back.features:
+        if f.sketch is not None:
+            assert f.sketch.constraints and f.sketch.dof is not None
+
+
+def test_ai_sketches_get_fsgen_constraints_and_open_fully_constrained():
+    t = json.loads((GOLDEN / "plate.json").read_text())
+    sk = t["features"][0]
+    assert sk["constraintsFrom"] == "fsgen" and sk["plane"] == "Top"
+    assert {e["of"] for e in sk["entities"]} == {"outline"}
+    dims = {c["type"]: c["value"] for c in sk["constraints"] if "value" in c}
+    assert "#" in dims["DISTANCE"]["expression"]
+    back = trace(from_tree(t))
+    assert back.features[0].sketch.dof == 0
+    assert t["stoppedAt"] == {"name": "Mirror holes X", "type": "mirror", "line": 31,
+                              "reason": "mirror is not covered yet"}
+
+
+def test_script_constraints_values_and_extrude_fields():
+    t = json.loads((GOLDEN / "constrained_bracket.json").read_text())
+    sk, ex = t["features"]
+    assert sk["constraintsFrom"] == "script" and t["stoppedAt"] is None
+    d6 = next(c for c in sk["constraints"] if c["id"] == "d6")
+    assert d6 == {"id": "d6", "type": "DISTANCE", "first": "c1.center", "second": "origin", "direction": "HORIZONTAL",
+                  "value": {"expression": "#width - 20 mm", "value": 40.0}}
+    assert ex["regions"] == {"kind": "outer"} and ex["depth"] == {"expression": "#thickness", "value": 10.0}
+    assert {v["name"]: v["value"] for v in t["variables"]}["holeDiameter"] == 6.0
+    lb = json.loads((GOLDEN / "l_bracket.json").read_text())
+    planes = {f["plane"] for f in lb["features"] if f["type"] == "sketch"}
+    assert "Front" in planes or "Right" in planes
+    assert any(f.get("scope") for f in lb["features"] if f["type"] == "extrude")
+    assert any(f.get("symmetric") or f.get("secondDirection") for f in lb["features"] if f["type"] == "extrude")
+
+
+def test_picked_regions_and_arcs_round_trip():
+    src = (EXAMPLES / "constrained_bracket.fs").read_text().replace(
+        '"entities" : qSketchRegion(id + "Profile", true),',
+        '"entities" : qContainsPoint(qSketchRegion(id + "Profile"), vector(30, 2, 0) * millimeter),')
+    t = to_tree(trace(src), "x")
+    assert t["features"][1]["regions"] == {"kind": "points", "points": [[30.0, 2.0, 0.0]]}
+    assert volume(trace(from_tree(t))) == pytest.approx(volume(trace(src)))
+    hdr = 'FeatureScript 3083;\nimport(path : "onshape/std/common.fs", version : "3083.0");\n'
+    arc = hdr + '''export function build(context is Context, id is Id) {
+        var sk = newSketch(context, id + "S", { "sketchPlane" : qCreatedBy(makeId("Front"), EntityType.FACE) });
+        skArc(sk, "a", { "start" : vector(0, 10) * millimeter, "mid" : vector(7.0710678118654755, 7.0710678118654755) * millimeter, "end" : vector(10, 0) * millimeter });
+        skLineSegment(sk, "l", { "start" : vector(10, 0) * millimeter, "end" : vector(0, 0) * millimeter });
+        skLineSegment(sk, "m", { "start" : vector(0, 0) * millimeter, "end" : vector(0, 10) * millimeter });
+        skSolve(sk);
+        extrude(context, id + "E", { "entities" : qSketchRegion(id + "S"), "endBound" : BoundingType.BLIND, "depth" : 4 * millimeter });
+    }'''
+    t = to_tree(trace(arc), "arc")
+    a = t["features"][0]["entities"][0]
+    assert a["kind"] == "arc" and a["start"] == [0.0, 10.0] and a["radius"] == 10.0
+    assert volume(trace(from_tree(t))) == pytest.approx(math.pi * 100 / 4 * 4)
+
+
+def test_expressions_and_errors():
+    assert evaluate("#w / 2 + 5 mm", {"w": 0.06}) == pytest.approx(0.035)
+    assert evaluate("2 ^ 3 * 1 mm - abs(-1 mm)", {}) == pytest.approx(0.007)
+    assert evaluate("sin(30 deg)", {}) == pytest.approx(0.5)
+    with pytest.raises(TreeError, match="unknown variable"):
+        evaluate("#nope", {})
+    with pytest.raises(TreeError, match="unsupported"):
+        evaluate("__import__('os')", {})
+    with pytest.raises(TreeError, match="not an fsgen-tree/1"):
+        from_tree({"format": "other"})
+    with pytest.raises(TreeError, match="Variable Studio"):
+        to_tree(trace((EXAMPLES / "plate.fs").read_text(), "tree"), "x")

@@ -147,6 +147,53 @@ Inserting it the way `push_trace` does:
    -theta, point x/y) before sending it. `feature` equals `variants["0"]`.
 5. **Check** (optional): compare the Part Studio's mass properties with `local`.
 
+## Tree JSON (`fsgen studio tree`, format `fsgen-tree/1`)
+
+`fsgen studio tree part.fs [--name N] [--out file.json]` writes the script's feature tree as JSON that another CAD
+program can open as editable features (0 Onshape calls). It is written for Shapetree's File > Open, so a tree an AI
+writes for fsgen opens in Shapetree. `fsgen studio from-tree file.json [--out part.fs]` turns such a file back into
+a script. `tests/test_tree.py` checks that script → tree → script builds the same part for every example, and
+`tests/trees/` holds golden trees.
+
+Covered: variables, sketches on Top/Front/Right, extrudes (BLIND / THROUGH_ALL, symmetric, second direction, scope).
+At the first other feature the tree stops (`stoppedAt`: name, type, script line, reason); the features before it are
+in the file.
+
+```json
+{"format": "fsgen-tree/1", "name": "Bracket", "fsgenVersion": "0.2.0", "script": "bracket.fs",
+ "units": {"length": "mm", "angle": "deg"},
+ "variables": [{"name": "width", "type": "LENGTH", "expression": "60 mm", "value": 60.0, "description": ""}],
+ "features": [
+  {"type": "sketch", "name": "Profile", "line": 14, "plane": "Top", "constraintsFrom": "script",
+   "entities": [{"id": "l1", "kind": "line", "start": [0.0, 0.0], "end": [60.0, 0.0], "construction": false, "of": null},
+                {"id": "c1", "kind": "circle", "center": [40.0, 4.0], "radius": 3.0, "construction": false, "of": null}],
+   "constraints": [{"id": "k7", "type": "COINCIDENT", "first": "l1.start", "second": "origin"},
+                   {"id": "d6", "type": "DISTANCE", "first": "c1.center", "second": "origin", "direction": "HORIZONTAL",
+                    "value": {"expression": "#width - 20 mm", "value": 40.0}}]},
+  {"type": "extrude", "name": "Bracket", "line": 41, "sketch": "Profile", "regions": {"kind": "outer"},
+   "operation": "NEW", "endBound": "BLIND", "depth": {"expression": "#thickness", "value": 10.0},
+   "oppositeDirection": false, "symmetric": false, "scope": null, "secondDirection": null}],
+ "stoppedAt": null}
+```
+
+- Values: lengths in mm, angles in degrees; every quantity is `{expression, value}` with the expression in Onshape
+  syntax (`#name`, `mm`, `deg`, `+ - * / ^`, sqrt/abs/sin/cos/tan) and the value it has with the variables' values.
+- Sketch coordinates are in Onshape's frame of the plane: Top x +X, y +Y; Front x +X, y +Z; Right x +Y, y +Z.
+- Entities: `line` (start, end), `circle` (center, radius), `arc` (start, mid, end, center, radius; start/end as the
+  script wrote them), `point` (position); `construction`; `of` = the skRectangle/skPolyline/skRegularPolygon a
+  segment came from (ids `r.bottom` …, `p.0` …).
+- Constraints: every constraint a push sends for the sketch. `constraintsFrom` `"script"`: the script's own
+  skConstraint calls plus the corners and sides inside each rectangle/polyline. `"fsgen"`: the script had none and
+  these are the ones fsgen generates (shared ends coincident, rectangle H/V and size, circle diameters, vertices
+  dimensioned from the origin), so an AI's sketch also opens constrained and driven by the variables. Types and refs
+  as for skConstraint (`second` `"origin"` = the sketch origin; `direction` for DISTANCE).
+- Extrude `regions`: `{"kind": "all"}`, `{"kind": "outer"}` (qSketchRegion(sketch, true)) or
+  `{"kind": "points", "points": [[x, y, z] mm …]}` (the regions containing those world points). `scope`: null (all
+  bodies) or the names of the features whose bodies an ADD/REMOVE/INTERSECT acts on. `depth` is null for
+  THROUGH_ALL; `secondDirection`: null or `{endBound, depth}`.
+- The geometry is where the constraints put it. A program with a sketch solver may change a variable and re-solve;
+  `from-tree` writes the geometry as given, so the checks there need values that match it.
+
 ## What FS-Lite supports
 
 See `fsgen/prompts.py` (the spec the LLM gets) for the full list. In short:

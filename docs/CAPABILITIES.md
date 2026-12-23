@@ -141,6 +141,10 @@ A third way, for tools with their own route into Onshape: `fsgen studio bundle s
 a push would send (0 calls) as a feature bundle, for an app to insert one by one. Format: `docs/REFERENCE.md`,
 "Feature bundles". Nothing inserts a bundle yet; an Onshape App Store app is being built for it.
 
+For other CAD programs: `fsgen studio tree script.fs` writes the tree (variables, constrained sketches, extrudes) as
+JSON that Shapetree opens as editable features; `fsgen studio from-tree` reads it back. See `docs/REFERENCE.md`,
+"Tree JSON".
+
 ## STEP → editable Onshape tree (featuretree)
 
 `fsgen recognize part.step` uses [featuretree](https://github.com/punkfab/featuretree)'s feature recognition
