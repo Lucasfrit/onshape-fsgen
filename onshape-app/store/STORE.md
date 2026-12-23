@@ -42,18 +42,18 @@ Items marked **(you)** need the publisher; `[brackets]` are left for the publish
 
 > Reads and changes only the Part Studio the panel is opened in: adds the features from your file, adds one
 > Variable Studio to the same document when the file has variables, reads which way part faces point (to place
-> sketches), feature error messages and part volume (to check the result), and your name (to show who is signed
-> in). Stores nothing: the sign-in token stays in your browser tab and expires within an hour; the app's server
+> sketches), feature error messages and part volume (to check the result). It doesn't read your profile (name,
+> email). Stores nothing: the sign-in token stays in your browser tab and expires within an hour; the app's server
 > only passes requests to Onshape and keeps no data or logs. No AI model processes or trains on your Onshape data.
 
 **Permissions requested and why** (for the OAuth app form and the reviewer):
 
 | Permission | Why |
 | --- | --- |
-| Read your documents (`OAuth2Read`) | find the face a sketch goes on, read why a feature failed, read part volume, show your name |
+| Read your documents (`OAuth2Read`) | find the face a sketch goes on, read why a feature failed, read part volume |
 | Write to your documents (`OAuth2Write`) | add the features and the Variable Studio |
 
-Not requested: delete, share, purchase, or company/team administration.
+Not requested: profile information (`OAuth2ReadPII`), delete, share, purchase, or company/team administration.
 
 **Images** (in `/mnt/project-files/fsgen/onshape-app-store/`):
 
@@ -99,7 +99,7 @@ Not requested: delete, share, purchase, or company/team administration.
 | Workspace (branch) selection | uses the workspace the panel is opened in, whichever branch that is |
 | Empty Part Studios, surfaces only, wires only | adds into any Part Studio; an empty one is the normal case. If the Part Studio already has parts, the shape check is skipped instead of reporting a false difference |
 | Revoked grants | a 401 stops the run with "Your sign-in has ended, or the app's access was removed"; after signing in again, Continue adds only what is left (tested: 7 features, 1 Variable Studio, nothing twice) |
-| Efficient API use | one request per feature, plus one per sketch on a part face, three for the variables, one sign-in check and two volume reads. Plate: 12 requests for 7 features |
+| Efficient API use | one request per feature, plus one per sketch on a part face, three for the variables and two volume reads; no profile or sign-in lookups. Plate: 12 requests for 7 features |
 | HTTP 429 | waits for `Retry-After` (or 1, 2, 4, 8, 16 s) and shows "Onshape asked to slow down. Waiting…"; a wait over 30 s stops with a message and Continue |
 | Webhooks instead of polling | no polling of Onshape (the only poll is the app's own sign-in window, on its own server) |
 | Renders at panel sizes | checked at 280, 320 and 360 px, light and dark |

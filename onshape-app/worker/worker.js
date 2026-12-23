@@ -23,7 +23,6 @@ const ALLOWED = [
   ["POST", /^variables\/d\/[0-9a-f]{24}\/w\/[0-9a-f]{24}\/variablestudio$/],
   ["POST", /^variables\/d\/[0-9a-f]{24}\/w\/[0-9a-f]{24}\/e\/[0-9a-f]{24}\/variables$/],
   ["POST", /^variables\/d\/[0-9a-f]{24}\/w\/[0-9a-f]{24}\/e\/[0-9a-f]{24}\/variablestudioreferences$/],
-  ["GET", /^users\/sessioninfo$/],
 ];
 
 export function allowed(method, path) {

@@ -13,7 +13,7 @@ const ctx = {
 const ID = /^[0-9a-f]{24}$/;
 const contextOk = ID.test(ctx.did) && ID.test(ctx.wid) && ID.test(ctx.eid) && ctx.wvm === "w";
 
-let token = null; // {value, expires, name}
+let token = null; // {value, expires}
 let bundle = null;
 let busy = false;
 let last = null; // the result of the last run, for Continue
@@ -70,10 +70,9 @@ function saveToken() {
 
 function setToken(value, expiresIn) {
   if (!value) return;
-  token = { value, expires: Date.now() + (expiresIn - 60) * 1000, name: null };
+  token = { value, expires: Date.now() + (expiresIn - 60) * 1000 };
   saveToken();
   showAuth();
-  checkSignIn();
 }
 
 function loadToken() {
@@ -93,29 +92,11 @@ function dropToken() {
 
 const signedIn = () => !!(token && token.expires > Date.now());
 
-// One request that confirms the sign-in still works (access can be removed in Onshape at any time) and gets the
-// name to show.
-async function checkSignIn() {
-  if (!signedIn()) return;
-  try {
-    const info = await api.get("users/sessioninfo");
-    if (token) {
-      token.name = (info && info.name) || null;
-      saveToken();
-    }
-    showAuth();
-  } catch (e) {
-    if (e instanceof StopError && e.kind === "auth") {
-      $("auth-status").replaceChildren(el("span", { class: "err" }, e.message));
-    }
-  }
-}
-
 function showAuth() {
   const s = $("auth-status");
   if (signedIn()) {
     s.className = "";
-    s.replaceChildren(el("span", { class: "dot ok", "aria-hidden": "true" }), token.name ? `Signed in as ${token.name}` : "Signed in");
+    s.replaceChildren(el("span", { class: "dot ok", "aria-hidden": "true" }), "Signed in with Onshape");
     $("signin").textContent = "Sign in again";
     $("signin").classList.add("quiet");
   } else {
@@ -489,5 +470,4 @@ takeTokenFromFragment();
 loadToken();
 showContext();
 showAuth();
-checkSignIn();
 setInterval(showAuth, 60000);

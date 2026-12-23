@@ -26,11 +26,12 @@ The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` 
   links to (with `[brackets]` left for the publisher), and `icon.svg` is the app's own icon.
 - The panel speaks to designers, not to fsgen's command line: it calls the bundle a "part file", lists each
   feature with a tick as it is added, and keeps request counts and raw errors under "Technical details".
-  Light and dark follow the system setting; it is checked at 280 to 360 px.
+  Light and dark follow the system setting; it is checked at 280 to 360 px. It doesn't read the user's
+  profile (no name, no email), so it needs only the read and write document permissions.
 - `worker/worker.js` is a Cloudflare Worker that serves the panel, does the OAuth sign-in (it holds the client
-  secret) and forwards the panel's API calls to Onshape. It forwards only the eight endpoints the app uses
-  (add/update feature, evaluate FeatureScript, mass properties, Variable Studio create/set/reference, session
-  info), stores nothing, and never sees cookies. The access token lives in the panel's tab and expires after an
+  secret) and forwards the panel's API calls to Onshape. It forwards only the seven endpoints the app uses
+  (add/update feature, evaluate FeatureScript, mass properties, Variable Studio create/set/reference), stores
+  nothing, and never sees cookies. The access token lives in the panel's tab and expires after an
   hour; the refresh token is not kept.
 - Insert order, as `push_trace` does it: Variable Studio (3 requests), then each feature (1 request). A sketch
   that does not solve is re-sent without its dimensions (1 more). A sketch on a part face first measures the face's
