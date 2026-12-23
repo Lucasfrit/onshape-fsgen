@@ -156,6 +156,26 @@ def fit_view_command(path, tr, args) -> int:
         return 1
 
 
+def _write_out(out: str | None, default: Path, text: str) -> str:
+    """Write `text` to `out` (default: `default`); `-` writes it to stdout."""
+    if out == "-":
+        sys.stdout.write(text)
+        sys.stdout.flush()
+        return "stdout"
+    p = Path(out) if out else default
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+    return str(p)
+
+
+def _status_print(out: str | None):
+    """print, or print to stderr when the result itself went to stdout (--out -)."""
+    import builtins
+    if out == "-":
+        return lambda *a, **k: builtins.print(*a, file=sys.stderr, **k)
+    return builtins.print
+
+
 def bundle_command(path, args) -> int:
     """Write the requests a push would send as a feature bundle for an app to insert (0 API calls)."""
     from .native.bundle import BundleError, bundle_file
@@ -165,9 +185,8 @@ def bundle_command(path, args) -> int:
     except BundleError as e:
         print(f"bundle not possible: {e}")
         return 1
-    out = Path(args.out) if args.out else Path("out") / "bundle" / f"{path.stem}.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(b, indent=1) + "\n")
+    out = _write_out(args.out, Path("out") / "bundle" / f"{path.stem}.json", json.dumps(b, indent=1) + "\n")
+    print = _status_print(args.out)
     faces = sum(1 for f in b["features"] if f["face"])
     print(f"wrote {out}: {len(b['features'])} features"
           + (f", {len(b['variableStudio']['variables'])} variables in a Variable Studio" if b["variableStudio"] else "")
@@ -187,9 +206,8 @@ def tree_command(path, args) -> int:
     except TreeError as e:
         print(f"tree not possible: {e}")
         return 1
-    out = Path(args.out) if args.out else Path("out") / "tree" / f"{path.stem}.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(t, indent=1) + "\n")
+    out = _write_out(args.out, Path("out") / "tree" / f"{path.stem}.json", json.dumps(t, indent=1) + "\n")
+    print = _status_print(args.out)
     print(f"wrote {out}: {len(t['variables'])} variables, {len(t['features'])} features (0 Onshape calls)")
     if t["stoppedAt"]:
         s = t["stoppedAt"]
@@ -209,9 +227,8 @@ def from_tree_command(args) -> int:
     except (TreeError, ValueError, KeyError) as e:
         print(f"cannot read {path}: {e}")
         return 1
-    out = Path(args.out) if args.out else Path("out") / "tree" / f"{path.stem}.fs"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(src)
+    out = _write_out(args.out, Path("out") / "tree" / f"{path.stem}.fs", src)
+    print = _status_print(args.out)
     tr = _trace(src)
     print(f"wrote {out}" + ("" if tr.ok else f" (script error: {tr.error})"))
     return 0 if tr.ok else 1
@@ -224,6 +241,8 @@ def cmd_studio(args):
     if args.action == "from-tree":
         return from_tree_command(args)
     path = Path(args.file)
+    if args.out == "-" and args.action in ("bundle", "tree"):  # stdout carries only the JSON
+        return (bundle_command if args.action == "bundle" else tree_command)(path, args)
     tr = trace(path.read_text())
     if not tr.ok:
         print(f"script error: {tr.error}")
@@ -499,7 +518,7 @@ def main(argv=None):
                         "from-tree: such a JSON back to a script; push: native tree via the API")
     s.add_argument("file")
     s.add_argument("--name", help="Part Studio name (default: file name)")
-    s.add_argument("--out", help="bundle/tree/from-tree: output file (default under out/)")
+    s.add_argument("--out", help="bundle/tree/from-tree: output file (default under out/; - for stdout, messages then go to stderr)")
     s.add_argument("--variables", choices=["studio", "tree"], default="studio",
                    help="bundle: variables in one Variable Studio (default) or as Variable features in the tree")
     s.add_argument("--fresh", action="store_true", help="create a new Part Studio instead of updating")
