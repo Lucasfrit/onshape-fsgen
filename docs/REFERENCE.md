@@ -155,8 +155,9 @@ writes for fsgen opens in Shapetree. `fsgen studio from-tree file.json [--out pa
 a script. `tests/test_tree.py` checks that script → tree → script builds the same part for every example, and
 `tests/trees/` holds golden trees.
 
-Covered: variables, sketches on Top/Front/Right, extrudes (BLIND / THROUGH_ALL, symmetric, second direction, scope),
-revolves, fillets and equal-offset chamfers. At the first other feature the tree stops (`stoppedAt`: name, type, script line, reason); the features before it are
+Covered: variables, offset planes, sketches on Top/Front/Right and on offset planes, extrudes (BLIND / THROUGH_ALL,
+symmetric, second direction, scope), revolves, fillets, equal-offset chamfers, and feature mirrors and linear /
+circular feature patterns. At the first other feature the tree stops (`stoppedAt`: name, type, script line, reason); the features before it are
 in the file.
 
 ```json
@@ -178,7 +179,10 @@ in the file.
 
 - Values: lengths in mm, angles in degrees; every quantity is `{expression, value}` with the expression in Onshape
   syntax (`#name`, `mm`, `deg`, `+ - * / ^`, sqrt/abs/sin/cos/tan) and the value it has with the variables' values.
-- Sketch coordinates are in Onshape's frame of the plane: Top x +X, y +Y; Front x +X, y +Z; Right x +Y, y +Z.
+- Sketch coordinates are in Onshape's frame of the plane: Top x +X, y +Y; Front x +X, y +Z; Right x +Y, y +Z. A
+  sketch's `plane` is Top/Front/Right or the name of a plane feature; an offset plane has its base plane's frame,
+  with the origin projected onto it.
+- Plane: `{type: "plane", name, base, offset, oppositeDirection}`; `base` is Top/Front/Right or an earlier plane.
 - Entities: `line` (start, end), `circle` (center, radius), `arc` (start, mid, end, center, radius; start/end as the
   script wrote them), `point` (position); `construction`; `of` = the skRectangle/skPolyline/skRegularPolygon a
   segment came from (ids `r.bottom` …, `p.0` …).
@@ -198,6 +202,11 @@ in the file.
   one `{point, curve}` per edge with a world point (mm) in the middle of the edge on the part as it is just before
   the feature, from fsgen's local build, and the curve type (`line`, `circle`, `arc`, …). `radius` / `width`
   `{expression, value}`; `tangentPropagation`. Chamfers: equal offsets only.
+- Mirror / linearPattern / circularPattern (feature patterns, geometry re-applied): `features` = names of earlier
+  extrudes, revolves or patterns to repeat. Mirror: `plane` `{query, origin mm, normal}`. Linear: `direction`
+  `{query, vector}`, `distance`, `count` (instances including the original), `oppositeDirection`. Circular: `axis`
+  `{query, line: {origin, direction}}`, `angle`, `count`, `equalSpace`, `oppositeDirection`. Counts are
+  `{expression, value}` like other quantities.
 - The geometry is where the constraints put it. A program with a sketch solver may change a variable and re-solve;
   `from-tree` writes the geometry as given, so the checks there need values that match it.
 

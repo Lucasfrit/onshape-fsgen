@@ -443,12 +443,71 @@
     "Body"
    ],
    "secondDirection": null
+  },
+  {
+   "type": "circularPattern",
+   "name": "Bolt pattern",
+   "line": 40,
+   "features": [
+    "Bolt hole"
+   ],
+   "axis": {
+    "query": "sketchEntityQuery(id + \"Profile sketch\", EntityType.EDGE, \"axis\")",
+    "line": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "direction": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   },
+   "angle": {
+    "expression": "360 deg",
+    "value": 360.0
+   },
+   "count": {
+    "expression": "#boltCount",
+    "value": 6.0
+   },
+   "equalSpace": true,
+   "oppositeDirection": false
+  },
+  {
+   "type": "chamfer",
+   "name": "Rim chamfer",
+   "line": 49,
+   "edges": {
+    "query": "qContainsPoint(qCreatedBy(id + \"Body\", EntityType.EDGE), vector(30.0, 0.0, 8.0) * millimeter)",
+    "picks": [
+     {
+      "point": [
+       -30.0,
+       0.0,
+       8.0
+      ],
+      "curve": "circle"
+     },
+     {
+      "point": [
+       30.0,
+       0.0,
+       4.0
+      ],
+      "curve": "line"
+     }
+    ]
+   },
+   "width": {
+    "expression": "1 mm",
+    "value": 1.0
+   },
+   "tangentPropagation": true
   }
  ],
- "stoppedAt": {
-  "name": "Bolt pattern",
-  "type": "circularPattern",
-  "line": 40,
-  "reason": "circularPattern is not covered yet"
- }
+ "stoppedAt": null
 }

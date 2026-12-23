@@ -289,12 +289,97 @@
     "Plate"
    ],
    "secondDirection": null
+  },
+  {
+   "type": "mirror",
+   "name": "Mirror holes X",
+   "line": 31,
+   "features": [
+    "Hole"
+   ],
+   "plane": {
+    "query": "qCreatedBy(makeId(\"Right\"), EntityType.FACE)",
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "type": "mirror",
+   "name": "Mirror holes Y",
+   "line": 35,
+   "features": [
+    "Hole",
+    "Mirror holes X"
+   ],
+   "plane": {
+    "query": "qCreatedBy(makeId(\"Front\"), EntityType.FACE)",
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "type": "fillet",
+   "name": "Corner fillets",
+   "line": 40,
+   "edges": {
+    "query": "qParallelEdges(qCreatedBy(id + \"Plate\", EntityType.EDGE), vector(0.0, 0.0, 1.0))",
+    "picks": [
+     {
+      "point": [
+       -40.0,
+       -25.0,
+       3.0
+      ],
+      "curve": "line"
+     },
+     {
+      "point": [
+       40.0,
+       -25.0,
+       3.0
+      ],
+      "curve": "line"
+     },
+     {
+      "point": [
+       -40.0,
+       25.0,
+       3.0
+      ],
+      "curve": "line"
+     },
+     {
+      "point": [
+       40.0,
+       25.0,
+       3.0
+      ],
+      "curve": "line"
+     }
+    ]
+   },
+   "radius": {
+    "expression": "6 mm",
+    "value": 6.0
+   },
+   "tangentPropagation": true
   }
  ],
- "stoppedAt": {
-  "name": "Mirror holes X",
-  "type": "mirror",
-  "line": 31,
-  "reason": "mirror is not covered yet"
- }
+ "stoppedAt": null
 }

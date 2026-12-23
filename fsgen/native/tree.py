@@ -6,7 +6,8 @@ such as Shapetree can open a tree an AI wrote for fsgen as editable features. `f
 script; the tests check that the round trip builds the same part.
 
 Covered: variables, sketches on Top/Front/Right, extrudes (BLIND / THROUGH_ALL, symmetric, second direction,
-scopes), revolves, fillets and equal-offset chamfers. Edges and axes are given both as the script's query and as
+scopes), revolves, fillets, equal-offset chamfers, offset planes (and sketches on them), and feature mirrors and
+linear/circular feature patterns. Edges and axes are given both as the script's query and as
 world-space picks from the local build, so a program without Onshape's queries can find them. The first other
 feature stops the tree (`stoppedAt`); the features before it are still written.
 """
@@ -30,6 +31,9 @@ REVOLVE_KEYS = {"entities", "axis", "fullRevolve", "angle", "symmetric", "opposi
                 "defaultScope", "booleanScope", "bodyType"}
 FILLET_KEYS = {"entities", "radius", "tangentPropagation", "filletType"}
 CHAMFER_KEYS = {"entities", "width", "chamferType", "tangentPropagation"}
+PLANE_KEYS = {"entities", "cplaneType", "offset", "oppositeDirection"}
+PATTERN_KEYS = {"patternType", "instanceFunction", "mirrorPlane", "directionOne", "distance", "instanceCount",
+                "oppositeDirection", "axis", "angle", "equalSpace", "fullFeaturePattern"}
 EXTRUDE_KEYS = {"entities", "operationType", "endBound", "depth", "oppositeDirection", "symmetric",
                 "hasSecondDirection", "secondDirectionBound", "secondDirectionDepth", "defaultScope", "booleanScope"}
 
@@ -159,6 +163,32 @@ def _local_picks(tr: TraceResult):
             super().__init__()
             self.picks: dict[str, list] = {}
             self.axes: dict[str, dict] = {}
+            self.frames: dict[str, dict] = {}  # mirror plane / pattern direction, world
+
+        def _frame(self, rec):
+            p, what = rec.params, f"{rec.feature_type} \"{rec.name}\""
+            if rec.feature_type == "mirror":
+                pl = self.plane_of(p["mirrorPlane"], what)
+                self.frames[rec.name] = {"origin": _mm(pl.origin), "normal": [round(float(c), 12) + 0.0 for c in pl.normal]}
+            elif rec.feature_type == "linearPattern":
+                d = self.direction_of(p["directionOne"], what)
+                self.frames[rec.name] = {"direction": [round(float(c), 12) + 0.0 for c in d]}
+            elif rec.feature_type == "circularPattern":
+                ax = self.axis_of(p["axis"], what)
+                self.frames[rec.name] = {"origin": _mm(ax.origin),
+                                         "direction": [round(float(c), 12) + 0.0 for c in ax.direction]}
+
+        def f_mirror(self, rec):
+            self._frame(rec)
+            super().f_mirror(rec)
+
+        def f_linearPattern(self, rec):
+            self._frame(rec)
+            super().f_linearPattern(rec)
+
+        def f_circularPattern(self, rec):
+            self._frame(rec)
+            super().f_circularPattern(rec)
 
         def _record(self, rec):
             picks = []
@@ -194,6 +224,8 @@ class TreeWriter:
         self.values: dict[str, float] = {}  # variable -> SI value
         self.sketches: set[str] = set()
         self.features: set[str] = set()
+        self.planes: set[str] = set()  # offset planes in the tree
+        self.patternable: set[str] = set()  # features a feature pattern may repeat
 
     def quantity(self, expr: str, kind: str) -> dict:
         return {"expression": expr, "value": _shown(evaluate(expr, self.values), kind)}
@@ -209,8 +241,12 @@ class TreeWriter:
 
     def sketch(self, rec: FeatureRec) -> dict:
         sk = rec.sketch
-        if sk.plane_name not in DEFAULT_PLANES:
-            raise _Stop("sketches on offset planes or part faces are not covered yet")
+        plane = sk.plane_name
+        if plane not in DEFAULT_PLANES:
+            m = re.fullmatch(r'qCreatedBy\((.+?), EntityType\.FACE\)', sk.plane.text)
+            plane = _ref_name(m.group(1)) if m else None
+            if plane not in self.planes:
+                raise _Stop("sketches on part faces are not covered yet")
         ents = []
         for e in sk.entities:
             g = e.geom
@@ -248,7 +284,7 @@ class TreeWriter:
                 out["value"] = self.quantity(p["angle"]["expression"], "ANGLE")
             cons.append(out)
         self.sketches.add(rec.name)
-        return {"type": "sketch", "name": rec.name, "line": rec.line, "plane": sk.plane_name,
+        return {"type": "sketch", "name": rec.name, "line": rec.line, "plane": plane,
                 "constraintsFrom": "script" if sk.constraints else "fsgen", "entities": ents, "constraints": cons}
 
     def extrude(self, rec: FeatureRec) -> dict:
@@ -335,6 +371,58 @@ class TreeWriter:
                 "width": self.quantity(expr_of(p.get("width", Q(0.005, (1, 0)))), "LENGTH"),
                 "tangentPropagation": bool(p.get("tangentPropagation", True))}
 
+    def plane(self, rec: FeatureRec) -> dict:
+        p = rec.params
+        extra = set(p) - PLANE_KEYS
+        if extra:
+            raise _Stop(f"plane options {sorted(extra)} are not covered yet")
+        if isinstance(p.get("cplaneType"), EnumVal) and p["cplaneType"].name != "OFFSET":
+            raise _Stop(f"plane type {p['cplaneType'].name} is not covered yet (offset planes only)")
+        base = None
+        for d in DEFAULT_PLANES:
+            if p["entities"].text == f'qCreatedBy(makeId("{d}"), EntityType.FACE)':
+                base = d
+        if base is None:
+            m = re.fullmatch(r'qCreatedBy\((.+?), EntityType\.FACE\)', p["entities"].text)
+            base = _ref_name(m.group(1)) if m else None
+            if base not in self.planes:
+                raise _Stop("planes offset from part faces are not covered yet")
+        self.planes.add(rec.name)
+        return {"type": "plane", "name": rec.name, "line": rec.line, "base": base,
+                "offset": self.quantity(expr_of(p.get("offset", Q(0.025, (1, 0)))), "LENGTH"),
+                "oppositeDirection": bool(p.get("oppositeDirection", False))}
+
+    def pattern(self, rec: FeatureRec) -> dict:
+        p = rec.params
+        extra = set(p) - PATTERN_KEYS
+        if extra:
+            raise _Stop(f"{rec.feature_type} options {sorted(extra)} are not covered yet")
+        if not (isinstance(p.get("patternType"), EnumVal) and p["patternType"].name == "FEATURE"):
+            raise _Stop("part and face patterns are not covered yet (feature patterns only)")
+        if p.get("fullFeaturePattern") is False:
+            raise _Stop("feature patterns that copy geometry (fullFeaturePattern false) are not covered yet")
+        names = [".".join(x) for x in p.get("instanceFunction") or []]
+        bad = [n for n in names if n not in self.patternable]
+        if bad or not names:
+            raise _Stop(f"it repeats {bad or 'nothing'}, which are not earlier extrudes, revolves or patterns")
+        frame = (self.local.frames if self.local else {}).get(rec.name)
+        if frame is None:
+            raise _Stop("its plane, direction or axis could not be found in the local build")
+        out = {"type": rec.feature_type, "name": rec.name, "line": rec.line, "features": names}
+        if rec.feature_type == "mirror":
+            out["plane"] = {"query": script_query(p["mirrorPlane"]), **frame}
+        elif rec.feature_type == "linearPattern":
+            out.update(direction={"query": script_query(p["directionOne"]), "vector": frame["direction"]},
+                       distance=self.quantity(expr_of(p.get("distance", Q(0.025, (1, 0)))), "LENGTH"),
+                       count=self.quantity(expr_of(p.get("instanceCount", 2)), "NUMBER"),
+                       oppositeDirection=bool(p.get("oppositeDirection", False)))
+        else:
+            out.update(axis={"query": script_query(p["axis"]), "line": frame},
+                       angle=self.quantity(expr_of(p.get("angle", Q(2 * math.pi, (0, 1)))), "ANGLE"),
+                       count=self.quantity(expr_of(p.get("instanceCount", 4)), "NUMBER"),
+                       equalSpace=bool(p.get("equalSpace", True)), oppositeDirection=bool(p.get("oppositeDirection", False)))
+        return out
+
     def write(self, name: str, script: str = "", fsgen_version: str = "unknown") -> dict:
         tree = {"format": FORMAT, "name": name, "fsgenVersion": fsgen_version, "script": script,
                 "units": {"length": "mm", "angle": "deg"}, "variables": self.variables(), "features": [],
@@ -345,6 +433,10 @@ class TreeWriter:
                     f = self.sketch(rec)
                 elif rec.feature_type in ("extrude", "revolve", "fillet", "chamfer"):
                     f = getattr(self, rec.feature_type)(rec)
+                elif rec.feature_type == "cPlane":
+                    f = self.plane(rec)
+                elif rec.feature_type in ("mirror", "linearPattern", "circularPattern"):
+                    f = self.pattern(rec)
                 else:
                     raise _Stop(f"{rec.feature_type} is not covered yet")
             except _Stop as e:
@@ -352,6 +444,8 @@ class TreeWriter:
                 break
             tree["features"].append(f)
             self.features.add(rec.name)
+            if f["type"] in ("extrude", "revolve", "mirror", "linearPattern", "circularPattern"):
+                self.patternable.add(rec.name)
         return tree
 
 
@@ -377,6 +471,12 @@ def _n(v: float) -> str:
 
 def _pt(p) -> str:
     return f"vector({_n(p[0])}, {_n(p[1])}) * millimeter"
+
+
+def _plane_fs(name: str) -> str:
+    if name in DEFAULT_PLANES:
+        return f'qCreatedBy(makeId("{name}"), EntityType.FACE)'
+    return f"qCreatedBy(id + {json.dumps(name)}, EntityType.FACE)"
 
 
 def _regions_fs(f) -> str:
@@ -419,8 +519,7 @@ def from_tree(tree: dict) -> str:
         name = json.dumps(f["name"])
         if f["type"] == "sketch":
             var = f"sketch{i}"
-            out.append(f'    var {var} = newSketch(context, id + {name}, {{ "sketchPlane" : '
-                       f'qCreatedBy(makeId("{f["plane"]}"), EntityType.FACE) }});')
+            out.append(f'    var {var} = newSketch(context, id + {name}, {{ "sketchPlane" : {_plane_fs(f["plane"])} }});')
             for e in f["entities"]:
                 eid = json.dumps(e["id"].replace(".", "_"))
                 c = ', "construction" : true' if e.get("construction") else ""
@@ -469,6 +568,28 @@ def from_tree(tree: dict) -> str:
                     m.append(f'"secondDirectionDepth" : {fs_expr(s2["depth"]["expression"])}')
             m += _scope_fs(f)
             out.append(f'    extrude(context, id + {name}, {{ {", ".join(m)} }});')
+        elif f["type"] == "plane":
+            m = [f'"entities" : {_plane_fs(f["base"])}', f'"offset" : {fs_expr(f["offset"]["expression"])}']
+            if f.get("oppositeDirection"):
+                m.append('"oppositeDirection" : true')
+            out.append(f'    cPlane(context, id + {name}, {{ {", ".join(m)} }});')
+        elif f["type"] in ("mirror", "linearPattern", "circularPattern"):
+            feats = ", ".join(f"id + {json.dumps(n)}" for n in f["features"])
+            m = ['"patternType" : PatternType.FEATURE', f'"instanceFunction" : [{feats}]']
+            if f["type"] == "mirror":
+                m.append(f'"mirrorPlane" : {_query_fs(f["plane"]["query"])}')
+            elif f["type"] == "linearPattern":
+                m += [f'"directionOne" : {_query_fs(f["direction"]["query"])}',
+                      f'"distance" : {fs_expr(f["distance"]["expression"])}',
+                      f'"instanceCount" : {fs_expr(f["count"]["expression"])}']
+            else:
+                m += [f'"axis" : {_query_fs(f["axis"]["query"])}', f'"angle" : {fs_expr(f["angle"]["expression"])}',
+                      f'"instanceCount" : {fs_expr(f["count"]["expression"])}']
+                if not f.get("equalSpace", True):
+                    m.append('"equalSpace" : false')
+            if f.get("oppositeDirection"):
+                m.append('"oppositeDirection" : true')
+            out.append(f'    {f["type"]}(context, id + {name}, {{ {", ".join(m)} }});')
         elif f["type"] == "revolve":
             m = [f'"entities" : {_regions_fs(f)}', f'"axis" : {_query_fs(f["axis"]["query"])}',
                  f'"operationType" : NewBodyOperationType.{f["operation"]}', f'"fullRevolve" : {str(f["full"]).lower()}']

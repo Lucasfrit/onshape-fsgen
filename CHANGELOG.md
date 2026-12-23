@@ -20,7 +20,8 @@
   sketches with every constraint a push would send, extrudes) for another CAD program to open as editable features,
   written for Shapetree's File > Open, and back to a script. Every example round-trips to the same part; AI-written
   sketches come out fully constrained with fsgen's generated constraints. Revolves, fillets and chamfers carry
-  their axis and edges as the script's query and as world points from the local build. Format in `docs/REFERENCE.md`; golden
+  their axis and edges as the script's query and as world points from the local build; offset planes, mirrors and
+  linear/circular feature patterns are covered too (6 of the 11 examples come out whole). Format in `docs/REFERENCE.md`; golden
   trees in `tests/trees/`.
 
 ### Fixed

@@ -21,12 +21,13 @@ def volume(tr):
     return loc.metrics()["volume_mm3"]
 
 
-@pytest.mark.parametrize("case", ["plate", "l_bracket", "constrained_bracket", "flange"])
+@pytest.mark.parametrize("case", ["plate", "l_bracket", "constrained_bracket", "flange", "fit/lidded_box"])
 def test_golden_trees_are_current(case):
     """tests/trees/*.json are what Shapetree's File > Open is tested against. Regenerate after a deliberate change
     with `fsgen studio tree examples/native/<case>.fs --out tests/trees/<case>.json`."""
-    t = to_tree(trace((EXAMPLES / f"{case}.fs").read_text()), case, f"{case}.fs")
-    golden = json.loads((GOLDEN / f"{case}.json").read_text())
+    stem = case.split("/")[-1]
+    t = to_tree(trace((EXAMPLES / f"{case}.fs").read_text()), stem, f"{stem}.fs")
+    golden = json.loads((GOLDEN / f"{stem}.json").read_text())
     t.pop("fsgenVersion"), golden.pop("fsgenVersion")
     assert t == golden
 
@@ -59,8 +60,10 @@ def test_ai_sketches_get_fsgen_constraints_and_open_fully_constrained():
     assert "#" in dims["DISTANCE"]["expression"]
     back = trace(from_tree(t))
     assert back.features[0].sketch.dof == 0
-    assert t["stoppedAt"] == {"name": "Mirror holes X", "type": "mirror", "line": 31,
-                              "reason": "mirror is not covered yet"}
+    assert t["stoppedAt"] is None
+    mx, my = (f for f in t["features"] if f["type"] == "mirror")
+    assert mx["features"] == ["Hole"] and my["features"] == ["Hole", "Mirror holes X"]
+    assert mx["plane"]["normal"] == [1.0, 0.0, 0.0] and 'makeId("Right")' in mx["plane"]["query"]
 
 
 def test_script_constraints_values_and_extrude_fields():
@@ -130,7 +133,9 @@ def test_revolve_axis_is_a_sketch_line_and_a_world_line():
     assert rev["axis"]["sketchLine"] == {"sketch": "Profile sketch", "entity": "axis"}
     assert rev["axis"]["line"] == {"origin": [0.0, 0.0, 0.0], "direction": [0.0, 0.0, 1.0]}
     assert rev["full"] and rev["angle"] is None
-    assert t["stoppedAt"]["type"] == "circularPattern"
+    assert t["stoppedAt"] is None
+    pat = next(f for f in t["features"] if f["type"] == "circularPattern")
+    assert pat["axis"]["line"]["direction"] == [0.0, 0.0, 1.0] and pat["count"]["expression"].startswith("#")
 
 
 def test_chamfer_and_partial_revolve_round_trip():
@@ -153,3 +158,28 @@ def test_chamfer_and_partial_revolve_round_trip():
     assert rev["angle"] == {"expression": "90 deg", "value": 90.0} and not rev["full"]
     assert ch["type"] == "chamfer" and ch["width"]["value"] == 0.5 and len(ch["edges"]["picks"]) >= 8
     assert volume(trace(from_tree(t))) == pytest.approx(volume(tr))
+
+
+def test_offset_planes_and_sketches_on_them():
+    t = json.loads((GOLDEN / "lidded_box.json").read_text())
+    planes = [f for f in t["features"] if f["type"] == "plane"]
+    assert planes and planes[0]["base"] in ("Top", "Front", "Right") and planes[0]["offset"]["value"] > 0
+    assert any(f["type"] == "sketch" and f["plane"] == planes[0]["name"] for f in t["features"])
+
+
+def test_linear_pattern_round_trips():
+    src = (EXAMPLES / "plate.fs").read_text().replace('''    mirror(context, id + "Mirror holes X", {
+        "patternType" : PatternType.FEATURE,
+        "instanceFunction" : [id + "Hole"],
+        "mirrorPlane" : qCreatedBy(makeId("Right"), EntityType.FACE) });''', '''    linearPattern(context, id + "Mirror holes X", {
+        "patternType" : PatternType.FEATURE,
+        "instanceFunction" : [id + "Hole"],
+        "directionOne" : qCreatedBy(makeId("Right"), EntityType.FACE),
+        "distance" : #width - 2 * #holeInset, "instanceCount" : 2 });''')
+    tr = trace(src)
+    assert tr.ok, tr.error
+    t = to_tree(tr, "x")
+    assert t["stoppedAt"] is None
+    lp = next(f for f in t["features"] if f["type"] == "linearPattern")
+    assert lp["direction"]["vector"] == [1.0, 0.0, 0.0] and lp["distance"]["value"] == 64.0 and lp["count"]["value"] == 2
+    assert volume(trace(from_tree(t))) == pytest.approx(volume(trace(src)))
