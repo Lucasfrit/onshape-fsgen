@@ -138,11 +138,19 @@ async function authCallback(request, env) {
     body: new URLSearchParams({
       grant_type: "authorization_code",
       code,
-      client_id: env.ONSHAPE_CLIENT_ID,
-      client_secret: env.ONSHAPE_CLIENT_SECRET,
+      client_id: String(env.ONSHAPE_CLIENT_ID || "").trim(),
+      client_secret: String(env.ONSHAPE_CLIENT_SECRET || "").trim(),
       redirect_uri: `${url.origin}/auth/callback`,
     }),
   });
+  if (r.status === 400 || r.status === 401) {
+    return html(
+      `Onshape did not accept this app's client id or secret (${r.status}). Check ONSHAPE_CLIENT_ID and ` +
+        "ONSHAPE_CLIENT_SECRET (in .dev.vars, or the worker's secrets): the secret often ends in one or more " +
+        "\"=\" signs, which are easy to lose when copying. Restart the worker after fixing it.",
+      502,
+    );
+  }
   if (!r.ok) return html(`Onshape refused the sign-in (${r.status}). Close this and try again.`, 502);
   const tok = await r.json();
   if (st.mode === "popup") {

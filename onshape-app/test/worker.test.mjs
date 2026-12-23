@@ -107,6 +107,18 @@ test("popup sign-in: the token can be collected once by its nonce, and only with
   assert.equal((await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${nonce}`), env)).status, 404);
 });
 
+test("/auth/callback explains a rejected client secret", async () => {
+  const state = await makeState(env.STATE_SECRET, { ret: "", mode: "frame", nonce: "" });
+  await withFetch(
+    async () => new Response('{"error":"invalid_client"}', { status: 401 }),
+    async () => {
+      const r = await worker.fetch(new Request(`${ORIGIN}/auth/callback?code=c&state=${encodeURIComponent(state)}`), env);
+      assert.equal(r.status, 502);
+      assert.match(await r.text(), /client id or secret \(401\).*"=" signs/s);
+    },
+  );
+});
+
 test("/auth/callback refuses a forged state", async () => {
   const r = await worker.fetch(new Request(`${ORIGIN}/auth/callback?code=c&state=abc.def`), env);
   assert.equal(r.status, 400);

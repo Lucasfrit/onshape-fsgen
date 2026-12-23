@@ -39,7 +39,7 @@ The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` 
 
 ```
 cd onshape-app
-npm test                    # 22 tests: golden bundles from tests/bundles/, fake Onshape, worker
+npm test                    # 23 tests: golden bundles from tests/bundles/, fake Onshape, worker
 node test/dev-server.mjs    # the real worker against a fake Onshape on localhost:8787 / :8788
 ```
 
@@ -54,8 +54,8 @@ the OAuth app's Redirect URL `http://localhost:8787/auth/callback`, the extensio
 
 ```
 ONSHAPE_CLIENT_ID=…
-ONSHAPE_CLIENT_SECRET=…
-STATE_SECRET=…          # openssl rand -hex 32
+ONSHAPE_CLIENT_SECRET=…   # copy all of it: it usually ends in "=" signs, and a cut-off secret gives a 401
+STATE_SECRET=…            # openssl rand -hex 32
 ```
 
 On localhost the panel signs in in a separate window: Chrome blocks Onshape's sign-in page from sending the panel's
@@ -70,8 +70,11 @@ if the browser cut the link between them. Deployed on https, the sign-in stays i
    onshape-developer-relations@ptc.com). App Store listing needs it.
 2. **Register the OAuth app** under *My Account › Developer › OAuth applications*:
    - Redirect URL: `https://<worker>/auth/callback`, where `<worker>` is the address the worker gets in step 3
-     (`fsgen-onshape-app.<your subdomain>.workers.dev`)
+     (`fsgen-onshape-app.<your subdomain>.workers.dev`). For a local test, `http://localhost:8787/auth/callback`
+     is accepted.
+   - OAuth URL: leave it blank (Onshape only accepts an https address there).
    - Permissions: read and write documents (the app adds features and a Variable Studio). Nothing else.
+   - The client secret is shown once and usually ends in "=" signs: copy all of it.
 3. **Deploy the worker** (needs a Cloudflare account):
    ```
    cd onshape-app
@@ -81,10 +84,13 @@ if the browser cut the link between them. Deployed on https, the sign-in stays i
    ```
 4. **Add the extension** to the OAuth app:
    - Location: *Element right panel*, context: *Part Studio*.
+   - Icon: required, as an SVG file.
    - Action URL:
      `https://<worker>/?documentId={$documentId}&workspaceId={$workspaceOrVersionId}&wvm={$workspaceOrVersion}&elementId={$elementId}`
-5. **Test it privately** (calls count against your own allocation while the app is private): subscribe to the
-   app, open a Part Studio, open the panel, sign in, insert `tests/bundles/plate.json`. Volume should be
+5. **Test it privately** (calls count against your own allocation while the app is private): the panel only
+   shows once you are subscribed, and subscribing needs a store entry. A private store entry with Team visibility
+   "No Team" and one free plan was enough to subscribe on the owner's own account (Education plan, 2026-12-23).
+   Then open a Part Studio, open the panel, sign in, insert `test/bundles/plate.json`: 7 features, 11 requests,
    23244.385 mm³.
 6. **Make it public**: store entry (description, screenshots), get the Developer Agreement from Developer
    Relations (DocuSign), then *Request to make store entry public*. Review wants reviewer access, a short
@@ -94,10 +100,11 @@ if the browser cut the link between them. Deployed on https, the sign-in stays i
 
 ## Not done yet
 
-- Inserting has not run against real Onshape yet, only against the fake server. Seen live (2026-12-23): the
-  panel loads in a Part Studio from a private, subscribed store entry, and Onshape's OAuth page loads inside a
-  right panel; with a localhost worker the frame's redirect back is blocked (see above). Still to confirm: that
-  evalFeatureScript returns the face's x-axis in the shape `simplify` expects, and the volume match.
+- **Live test, 2026-12-23** (local worker, private store entry, Education account): `plate.json` built its 7
+  features and a Variable Studio with 5 variables in 11 requests, all OK, and the volume matched fsgen's local
+  build (23244.385 mm³ against 23244.3849 mm³). Popup sign-in worked on localhost. Not yet tried live: face
+  sketches (whether evalFeatureScript returns the face's x-axis in the shape `simplify` expects) and the deployed,
+  https worker with in-panel sign-in.
 - Enterprise domains (`<company>.onshape.com`) are not handled: the worker talks to `cad.onshape.com`.
 - No refresh tokens: after an hour, sign in again (features already added stay).
 - Features already in the Part Studio are left alone; the bundle is added at the rollback bar.
