@@ -1,5 +1,38 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Sketch constraints and dimensions in the script.** `skConstraint(sk, "id", { "constraintType" :
+  ConstraintType.X, "localFirst" : …, "localSecond" : …, "length" | "angle" : … })` and `skPoint`, plain
+  FeatureScript. Coincident, horizontal, vertical, parallel, perpendicular, tangent, equal, concentric, midpoint,
+  fix; distance (minimum, horizontal, vertical), length, radius, diameter, angle; the origin as `externalSecond`.
+  `studio check` checks every constraint against the drawn geometry and prints the degrees of freedom left. A push
+  sends the script's constraints instead of generated ones, so a sketch exported from another CAD program keeps
+  its designer's relations and dimensions (with live `#variables`). Paste and the local build keep the geometry as
+  drawn. Example: `examples/native/constrained_bracket.fs`. Written for Local Shape's Onshape export.
+- **Feature bundles** (`fsgen studio bundle`): the requests a push would send, written to a JSON file with 0 calls,
+  for an app that inserts them itself (an Onshape App Store app's calls don't count against the allocation).
+  Features refer to earlier ones by `{{fid:NAME}}` tokens; face sketches carry four pre-turned variants. Format in
+  `docs/REFERENCE.md`; golden bundles in `tests/bundles/`.
+- **Tree JSON** (`fsgen studio tree`, `fsgen studio from-tree`): the feature tree as documented JSON (variables,
+  sketches with every constraint a push would send, extrudes) for another CAD program to open as editable features,
+  written for Shapetree's File > Open, and back to a script. Every example round-trips to the same part; AI-written
+  sketches come out fully constrained with fsgen's generated constraints. Revolves, fillets and chamfers carry
+  their axis and edges as the script's query and as world points from the local build; offset planes, mirrors,
+  linear/circular feature patterns, shells, sketches on part faces, lofts, helices and sweeps are covered too: all
+  11 examples come out whole and rebuild the same part. Format in `docs/REFERENCE.md`; golden
+  trees in `tests/trees/`.
+
+### Fixed
+
+- `build123d` is held below 0.14 (tested on 0.13): 0.15 changed the `Compound()` signature, which broke the fit check, the viewer and STEP
+  recognition (5 tests failed with 0.15; all pass with 0.13).
+- The wheel now contains `fsgen/native/featurespecs.json` and `catalog.json`; an installed (non-editable) fsgen
+  failed on import without them. `fsgen spec` and `recognize` still read files from a source checkout
+  (`examples/`, `rules.md`, `third_party/`).
+
 ## 0.2.0 (2026-10-10)
 
 ### Added

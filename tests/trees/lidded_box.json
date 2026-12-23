@@ -1,0 +1,906 @@
+{
+ "format": "fsgen-tree/1",
+ "name": "lidded_box",
+ "fsgenVersion": "0.2.0",
+ "script": "lidded_box.fs",
+ "units": {
+  "length": "mm",
+  "angle": "deg"
+ },
+ "variables": [
+  {
+   "name": "width",
+   "type": "LENGTH",
+   "expression": "30 mm",
+   "value": 30.0,
+   "description": ""
+  },
+  {
+   "name": "depth",
+   "type": "LENGTH",
+   "expression": "20 mm",
+   "value": 20.0,
+   "description": ""
+  },
+  {
+   "name": "height",
+   "type": "LENGTH",
+   "expression": "15 mm",
+   "value": 15.0,
+   "description": ""
+  },
+  {
+   "name": "wall",
+   "type": "LENGTH",
+   "expression": "2 mm",
+   "value": 2.0,
+   "description": ""
+  },
+  {
+   "name": "clearance",
+   "type": "LENGTH",
+   "expression": "0.2 mm",
+   "value": 0.2,
+   "description": ""
+  }
+ ],
+ "features": [
+  {
+   "type": "sketch",
+   "name": "Box sketch",
+   "line": 18,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "outline.bottom",
+     "kind": "line",
+     "start": [
+      -15.0,
+      -10.0
+     ],
+     "end": [
+      15.0,
+      -10.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.right",
+     "kind": "line",
+     "start": [
+      15.0,
+      -10.0
+     ],
+     "end": [
+      15.0,
+      10.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.top",
+     "kind": "line",
+     "start": [
+      15.0,
+      10.0
+     ],
+     "end": [
+      -15.0,
+      10.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.left",
+     "kind": "line",
+     "start": [
+      -15.0,
+      10.0
+     ],
+     "end": [
+      -15.0,
+      -10.0
+     ],
+     "construction": false,
+     "of": "outline"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_outline_bottom_start_outline_left_end",
+     "type": "COINCIDENT",
+     "first": "outline.bottom.start",
+     "second": "outline.left.end"
+    },
+    {
+     "id": "co_outline_bottom_end_outline_right_start",
+     "type": "COINCIDENT",
+     "first": "outline.bottom.end",
+     "second": "outline.right.start"
+    },
+    {
+     "id": "co_outline_right_end_outline_top_start",
+     "type": "COINCIDENT",
+     "first": "outline.right.end",
+     "second": "outline.top.start"
+    },
+    {
+     "id": "co_outline_top_end_outline_left_start",
+     "type": "COINCIDENT",
+     "first": "outline.top.end",
+     "second": "outline.left.start"
+    },
+    {
+     "id": "h_outline_bottom",
+     "type": "HORIZONTAL",
+     "first": "outline.bottom"
+    },
+    {
+     "id": "h_outline_top",
+     "type": "HORIZONTAL",
+     "first": "outline.top"
+    },
+    {
+     "id": "v_outline_right",
+     "type": "VERTICAL",
+     "first": "outline.right"
+    },
+    {
+     "id": "v_outline_left",
+     "type": "VERTICAL",
+     "first": "outline.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "outline.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width / 2 - (-#width / 2)",
+      "value": 30.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "outline.right.start",
+     "second": "outline.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#depth / 2 - (-#depth / 2)",
+      "value": 20.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#width / 2)",
+      "value": 15.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#depth / 2)",
+      "value": 10.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Box",
+   "line": 21,
+   "sketch": "Box sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#height",
+    "value": 15.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": null
+  },
+  {
+   "type": "plane",
+   "name": "Floor plane",
+   "line": 23,
+   "base": "Top",
+   "offset": {
+    "expression": "#wall",
+    "value": 2.0
+   },
+   "oppositeDirection": false
+  },
+  {
+   "type": "sketch",
+   "name": "Pocket sketch",
+   "line": 24,
+   "plane": "Floor plane",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "pocket.bottom",
+     "kind": "line",
+     "start": [
+      -13.0,
+      -8.0
+     ],
+     "end": [
+      13.0,
+      -8.0
+     ],
+     "construction": false,
+     "of": "pocket"
+    },
+    {
+     "id": "pocket.right",
+     "kind": "line",
+     "start": [
+      13.0,
+      -8.0
+     ],
+     "end": [
+      13.0,
+      8.0
+     ],
+     "construction": false,
+     "of": "pocket"
+    },
+    {
+     "id": "pocket.top",
+     "kind": "line",
+     "start": [
+      13.0,
+      8.0
+     ],
+     "end": [
+      -13.0,
+      8.0
+     ],
+     "construction": false,
+     "of": "pocket"
+    },
+    {
+     "id": "pocket.left",
+     "kind": "line",
+     "start": [
+      -13.0,
+      8.0
+     ],
+     "end": [
+      -13.0,
+      -8.0
+     ],
+     "construction": false,
+     "of": "pocket"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_pocket_bottom_start_pocket_left_end",
+     "type": "COINCIDENT",
+     "first": "pocket.bottom.start",
+     "second": "pocket.left.end"
+    },
+    {
+     "id": "co_pocket_bottom_end_pocket_right_start",
+     "type": "COINCIDENT",
+     "first": "pocket.bottom.end",
+     "second": "pocket.right.start"
+    },
+    {
+     "id": "co_pocket_right_end_pocket_top_start",
+     "type": "COINCIDENT",
+     "first": "pocket.right.end",
+     "second": "pocket.top.start"
+    },
+    {
+     "id": "co_pocket_top_end_pocket_left_start",
+     "type": "COINCIDENT",
+     "first": "pocket.top.end",
+     "second": "pocket.left.start"
+    },
+    {
+     "id": "h_pocket_bottom",
+     "type": "HORIZONTAL",
+     "first": "pocket.bottom"
+    },
+    {
+     "id": "h_pocket_top",
+     "type": "HORIZONTAL",
+     "first": "pocket.top"
+    },
+    {
+     "id": "v_pocket_right",
+     "type": "VERTICAL",
+     "first": "pocket.right"
+    },
+    {
+     "id": "v_pocket_left",
+     "type": "VERTICAL",
+     "first": "pocket.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "pocket.bottom.start",
+     "second": "pocket.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width / 2 - #wall - (-#width / 2 + #wall)",
+      "value": 26.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "pocket.right.start",
+     "second": "pocket.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#depth / 2 - #wall - (-#depth / 2 + #wall)",
+      "value": 16.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "pocket.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#width / 2 + #wall)",
+      "value": 13.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "pocket.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#depth / 2 + #wall)",
+      "value": 8.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Pocket",
+   "line": 28,
+   "sketch": "Pocket sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "THROUGH_ALL",
+   "depth": null,
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Box"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Lid sketch",
+   "line": 33,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "plate.bottom",
+     "kind": "line",
+     "start": [
+      25.0,
+      -10.0
+     ],
+     "end": [
+      55.0,
+      -10.0
+     ],
+     "construction": false,
+     "of": "plate"
+    },
+    {
+     "id": "plate.right",
+     "kind": "line",
+     "start": [
+      55.0,
+      -10.0
+     ],
+     "end": [
+      55.0,
+      10.0
+     ],
+     "construction": false,
+     "of": "plate"
+    },
+    {
+     "id": "plate.top",
+     "kind": "line",
+     "start": [
+      55.0,
+      10.0
+     ],
+     "end": [
+      25.0,
+      10.0
+     ],
+     "construction": false,
+     "of": "plate"
+    },
+    {
+     "id": "plate.left",
+     "kind": "line",
+     "start": [
+      25.0,
+      10.0
+     ],
+     "end": [
+      25.0,
+      -10.0
+     ],
+     "construction": false,
+     "of": "plate"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_plate_bottom_start_plate_left_end",
+     "type": "COINCIDENT",
+     "first": "plate.bottom.start",
+     "second": "plate.left.end"
+    },
+    {
+     "id": "co_plate_bottom_end_plate_right_start",
+     "type": "COINCIDENT",
+     "first": "plate.bottom.end",
+     "second": "plate.right.start"
+    },
+    {
+     "id": "co_plate_right_end_plate_top_start",
+     "type": "COINCIDENT",
+     "first": "plate.right.end",
+     "second": "plate.top.start"
+    },
+    {
+     "id": "co_plate_top_end_plate_left_start",
+     "type": "COINCIDENT",
+     "first": "plate.top.end",
+     "second": "plate.left.start"
+    },
+    {
+     "id": "h_plate_bottom",
+     "type": "HORIZONTAL",
+     "first": "plate.bottom"
+    },
+    {
+     "id": "h_plate_top",
+     "type": "HORIZONTAL",
+     "first": "plate.top"
+    },
+    {
+     "id": "v_plate_right",
+     "type": "VERTICAL",
+     "first": "plate.right"
+    },
+    {
+     "id": "v_plate_left",
+     "type": "VERTICAL",
+     "first": "plate.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "plate.bottom.start",
+     "second": "plate.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width + 10 mm + #width / 2 - (#width + 10 mm - (#width / 2))",
+      "value": 30.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "plate.right.start",
+     "second": "plate.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#depth / 2 - (-#depth / 2)",
+      "value": 20.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "plate.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width + 10 mm - (#width / 2)",
+      "value": 25.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "plate.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#depth / 2)",
+      "value": 10.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Lid",
+   "line": 36,
+   "sketch": "Lid sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#wall",
+    "value": 2.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Lip sketch",
+   "line": 41,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "outer.bottom",
+     "kind": "line",
+     "start": [
+      27.2,
+      -7.8
+     ],
+     "end": [
+      52.8,
+      -7.8
+     ],
+     "construction": false,
+     "of": "outer"
+    },
+    {
+     "id": "outer.right",
+     "kind": "line",
+     "start": [
+      52.8,
+      -7.8
+     ],
+     "end": [
+      52.8,
+      7.8
+     ],
+     "construction": false,
+     "of": "outer"
+    },
+    {
+     "id": "outer.top",
+     "kind": "line",
+     "start": [
+      52.8,
+      7.8
+     ],
+     "end": [
+      27.2,
+      7.8
+     ],
+     "construction": false,
+     "of": "outer"
+    },
+    {
+     "id": "outer.left",
+     "kind": "line",
+     "start": [
+      27.2,
+      7.8
+     ],
+     "end": [
+      27.2,
+      -7.8
+     ],
+     "construction": false,
+     "of": "outer"
+    },
+    {
+     "id": "inner.bottom",
+     "kind": "line",
+     "start": [
+      29.0,
+      -6.0
+     ],
+     "end": [
+      51.0,
+      -6.0
+     ],
+     "construction": false,
+     "of": "inner"
+    },
+    {
+     "id": "inner.right",
+     "kind": "line",
+     "start": [
+      51.0,
+      -6.0
+     ],
+     "end": [
+      51.0,
+      6.0
+     ],
+     "construction": false,
+     "of": "inner"
+    },
+    {
+     "id": "inner.top",
+     "kind": "line",
+     "start": [
+      51.0,
+      6.0
+     ],
+     "end": [
+      29.0,
+      6.0
+     ],
+     "construction": false,
+     "of": "inner"
+    },
+    {
+     "id": "inner.left",
+     "kind": "line",
+     "start": [
+      29.0,
+      6.0
+     ],
+     "end": [
+      29.0,
+      -6.0
+     ],
+     "construction": false,
+     "of": "inner"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_outer_bottom_start_outer_left_end",
+     "type": "COINCIDENT",
+     "first": "outer.bottom.start",
+     "second": "outer.left.end"
+    },
+    {
+     "id": "co_outer_bottom_end_outer_right_start",
+     "type": "COINCIDENT",
+     "first": "outer.bottom.end",
+     "second": "outer.right.start"
+    },
+    {
+     "id": "co_outer_right_end_outer_top_start",
+     "type": "COINCIDENT",
+     "first": "outer.right.end",
+     "second": "outer.top.start"
+    },
+    {
+     "id": "co_outer_top_end_outer_left_start",
+     "type": "COINCIDENT",
+     "first": "outer.top.end",
+     "second": "outer.left.start"
+    },
+    {
+     "id": "co_inner_bottom_start_inner_left_end",
+     "type": "COINCIDENT",
+     "first": "inner.bottom.start",
+     "second": "inner.left.end"
+    },
+    {
+     "id": "co_inner_bottom_end_inner_right_start",
+     "type": "COINCIDENT",
+     "first": "inner.bottom.end",
+     "second": "inner.right.start"
+    },
+    {
+     "id": "co_inner_right_end_inner_top_start",
+     "type": "COINCIDENT",
+     "first": "inner.right.end",
+     "second": "inner.top.start"
+    },
+    {
+     "id": "co_inner_top_end_inner_left_start",
+     "type": "COINCIDENT",
+     "first": "inner.top.end",
+     "second": "inner.left.start"
+    },
+    {
+     "id": "h_outer_bottom",
+     "type": "HORIZONTAL",
+     "first": "outer.bottom"
+    },
+    {
+     "id": "h_outer_top",
+     "type": "HORIZONTAL",
+     "first": "outer.top"
+    },
+    {
+     "id": "v_outer_right",
+     "type": "VERTICAL",
+     "first": "outer.right"
+    },
+    {
+     "id": "v_outer_left",
+     "type": "VERTICAL",
+     "first": "outer.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "outer.bottom.start",
+     "second": "outer.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width + 10 mm + #width / 2 - #wall - #clearance - (#width + 10 mm - (#width / 2) + #wall + #clearance)",
+      "value": 25.6
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "outer.right.start",
+     "second": "outer.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#depth / 2 - #wall - #clearance - (-#depth / 2 + #wall + #clearance)",
+      "value": 15.6
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "outer.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width + 10 mm - (#width / 2) + #wall + #clearance",
+      "value": 27.2
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "outer.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#depth / 2 + #wall + #clearance)",
+      "value": 7.8
+     }
+    },
+    {
+     "id": "h_inner_bottom",
+     "type": "HORIZONTAL",
+     "first": "inner.bottom"
+    },
+    {
+     "id": "h_inner_top",
+     "type": "HORIZONTAL",
+     "first": "inner.top"
+    },
+    {
+     "id": "v_inner_right",
+     "type": "VERTICAL",
+     "first": "inner.right"
+    },
+    {
+     "id": "v_inner_left",
+     "type": "VERTICAL",
+     "first": "inner.left"
+    },
+    {
+     "id": "dim11",
+     "type": "DISTANCE",
+     "first": "inner.bottom.start",
+     "second": "inner.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width + 10 mm + #width / 2 - (2 * #wall) - (#width + 10 mm - (#width / 2) + 2 * #wall)",
+      "value": 22.0
+     }
+    },
+    {
+     "id": "dim12",
+     "type": "DISTANCE",
+     "first": "inner.right.start",
+     "second": "inner.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#depth / 2 - (2 * #wall) - (-#depth / 2 + 2 * #wall)",
+      "value": 12.0
+     }
+    },
+    {
+     "id": "pos13x",
+     "type": "DISTANCE",
+     "first": "inner.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#width + 10 mm - (#width / 2) + 2 * #wall",
+      "value": 29.0
+     }
+    },
+    {
+     "id": "pos13y",
+     "type": "DISTANCE",
+     "first": "inner.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#depth / 2 + 2 * #wall)",
+      "value": 6.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Lip",
+   "line": 47,
+   "sketch": "Lip sketch",
+   "regions": {
+    "kind": "outer"
+   },
+   "operation": "ADD",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#wall + 3 mm",
+    "value": 5.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Lid"
+   ],
+   "secondDirection": null
+  }
+ ],
+ "stoppedAt": null
+}

@@ -49,7 +49,7 @@ Typical cost: a 9-feature part with 5 variables = 14 calls (measured: pillow blo
 | Extrude (`extrude`) | verified | NEW/ADD/REMOVE/INTERSECT; BLIND, THROUGH_ALL, symmetric, second direction; no UP_TO_*, draft | A REMOVE extrude pointing away from the part finishes with INFO and cuts nothing; check the sketch normal. |
 | Fillet (`fillet`) | verified | constant radius (OCCT may fail where Onshape succeeds -> warning) | Select edges geometrically: qParallelEdges(edges, vector), qContainsPoint(edges, point on edge). |
 | Mirror (`mirror`) | verified | FEATURE and PART | patternType FEATURE + instanceFunction; mirrorPlane = a default plane face. |
-| Sketch (`newSketch`) | verified | lines, arcs, circles, rectangles, polylines, polygons; Top/Front/Right, offset planes, planar faces* | Constraints and dimensions are generated automatically: rectangles, circles and every line/polyline/arc vertex, dimensioned to the (projected) origin, so Variable Studio edits move them (verified 2026-10-10 on default planes, offset planes and part faces). |
+| Sketch (`newSketch`) | verified | lines, arcs, circles, rectangles, polylines, polygons; Top/Front/Right, offset planes, planar faces* | Constraints and dimensions are generated automatically: rectangles, circles and every line/polyline/arc vertex, dimensioned to the (projected) origin, so Variable Studio edits move them (verified 2026-10-10 on default planes, offset planes and part faces). A script may instead write its own `skConstraint`s (and `skPoint`s): they are checked against the geometry and pushed as they are (not yet verified in Onshape, see FINDINGS 2026-12-23). |
 | Revolve (`revolve`) | verified | full or angle, symmetric, opposite direction | Axis: a construction line in the profile sketch via sketchEntityQuery(id + "Sketch", EntityType.EDGE, "axis"). |
 | Shell (`shell`) | verified | faces to remove, inward (or opposite direction) | Positive thickness hollows inward; entities = faces to remove. |
 | Linear pattern (`linearPattern`) | learned | FEATURE (extrude/revolve/loft) and PART; one or two directions |  |
@@ -136,6 +136,14 @@ liner, the ferrite STEP, pin and wire) the check takes ~7 s.
 
 `generate` always writes `paste_feature.fs` next to the script, so you can choose per part.
 `fsgen studio paste script.fs` writes it, copies it to Dropbox and the clipboard.
+
+A third way, for tools with their own route into Onshape: `fsgen studio bundle script.fs` writes the exact requests
+a push would send (0 calls) as a feature bundle, for an app to insert one by one. Format: `docs/REFERENCE.md`,
+"Feature bundles". Nothing inserts a bundle yet; an Onshape App Store app is being built for it.
+
+For other CAD programs: `fsgen studio tree script.fs` writes the tree (variables, constrained sketches, extrudes) as
+JSON that Shapetree opens as editable features; `fsgen studio from-tree` reads it back. See `docs/REFERENCE.md`,
+"Tree JSON".
 
 ## STEP → editable Onshape tree (featuretree)
 

@@ -1,0 +1,470 @@
+{
+ "format": "fsgen-tree/1",
+ "name": "l_bracket",
+ "fsgenVersion": "0.2.0",
+ "script": "l_bracket.fs",
+ "units": {
+  "length": "mm",
+  "angle": "deg"
+ },
+ "variables": [
+  {
+   "name": "width",
+   "type": "LENGTH",
+   "expression": "50 mm",
+   "value": 50.0,
+   "description": ""
+  },
+  {
+   "name": "baseLength",
+   "type": "LENGTH",
+   "expression": "60 mm",
+   "value": 60.0,
+   "description": ""
+  },
+  {
+   "name": "height",
+   "type": "LENGTH",
+   "expression": "45 mm",
+   "value": 45.0,
+   "description": ""
+  },
+  {
+   "name": "thickness",
+   "type": "LENGTH",
+   "expression": "5 mm",
+   "value": 5.0,
+   "description": ""
+  },
+  {
+   "name": "holeDiameter",
+   "type": "LENGTH",
+   "expression": "5.5 mm",
+   "value": 5.5,
+   "description": ""
+  }
+ ],
+ "features": [
+  {
+   "type": "sketch",
+   "name": "Profile sketch",
+   "line": 15,
+   "plane": "Front",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "L.0",
+     "kind": "line",
+     "start": [
+      0.0,
+      0.0
+     ],
+     "end": [
+      60.0,
+      0.0
+     ],
+     "construction": false,
+     "of": "L"
+    },
+    {
+     "id": "L.1",
+     "kind": "line",
+     "start": [
+      60.0,
+      0.0
+     ],
+     "end": [
+      60.0,
+      5.0
+     ],
+     "construction": false,
+     "of": "L"
+    },
+    {
+     "id": "L.2",
+     "kind": "line",
+     "start": [
+      60.0,
+      5.0
+     ],
+     "end": [
+      5.0,
+      5.0
+     ],
+     "construction": false,
+     "of": "L"
+    },
+    {
+     "id": "L.3",
+     "kind": "line",
+     "start": [
+      5.0,
+      5.0
+     ],
+     "end": [
+      5.0,
+      45.0
+     ],
+     "construction": false,
+     "of": "L"
+    },
+    {
+     "id": "L.4",
+     "kind": "line",
+     "start": [
+      5.0,
+      45.0
+     ],
+     "end": [
+      0.0,
+      45.0
+     ],
+     "construction": false,
+     "of": "L"
+    },
+    {
+     "id": "L.5",
+     "kind": "line",
+     "start": [
+      0.0,
+      45.0
+     ],
+     "end": [
+      0.0,
+      0.0
+     ],
+     "construction": false,
+     "of": "L"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_L_0_start_L_5_end",
+     "type": "COINCIDENT",
+     "first": "L.0.start",
+     "second": "L.5.end"
+    },
+    {
+     "id": "co_L_0_end_L_1_start",
+     "type": "COINCIDENT",
+     "first": "L.0.end",
+     "second": "L.1.start"
+    },
+    {
+     "id": "co_L_1_end_L_2_start",
+     "type": "COINCIDENT",
+     "first": "L.1.end",
+     "second": "L.2.start"
+    },
+    {
+     "id": "co_L_2_end_L_3_start",
+     "type": "COINCIDENT",
+     "first": "L.2.end",
+     "second": "L.3.start"
+    },
+    {
+     "id": "co_L_3_end_L_4_start",
+     "type": "COINCIDENT",
+     "first": "L.3.end",
+     "second": "L.4.start"
+    },
+    {
+     "id": "co_L_4_end_L_5_start",
+     "type": "COINCIDENT",
+     "first": "L.4.end",
+     "second": "L.5.start"
+    },
+    {
+     "id": "origin_L_0_start",
+     "type": "COINCIDENT",
+     "first": "L.0.start",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_L_0_end_x",
+     "type": "DISTANCE",
+     "first": "L.0.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#baseLength",
+      "value": 60.0
+     }
+    },
+    {
+     "id": "vtx_L_0_end_y",
+     "type": "HORIZONTAL",
+     "first": "L.0.end",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_L_1_end_x",
+     "type": "DISTANCE",
+     "first": "L.1.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#baseLength",
+      "value": 60.0
+     }
+    },
+    {
+     "id": "vtx_L_1_end_y",
+     "type": "DISTANCE",
+     "first": "L.1.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#thickness",
+      "value": 5.0
+     }
+    },
+    {
+     "id": "vtx_L_2_end_x",
+     "type": "DISTANCE",
+     "first": "L.2.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#thickness",
+      "value": 5.0
+     }
+    },
+    {
+     "id": "vtx_L_2_end_y",
+     "type": "DISTANCE",
+     "first": "L.2.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#thickness",
+      "value": 5.0
+     }
+    },
+    {
+     "id": "vtx_L_3_end_x",
+     "type": "DISTANCE",
+     "first": "L.3.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#thickness",
+      "value": 5.0
+     }
+    },
+    {
+     "id": "vtx_L_3_end_y",
+     "type": "DISTANCE",
+     "first": "L.3.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#height",
+      "value": 45.0
+     }
+    },
+    {
+     "id": "vtx_L_4_end_x",
+     "type": "VERTICAL",
+     "first": "L.4.end",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_L_4_end_y",
+     "type": "DISTANCE",
+     "first": "L.4.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#height",
+      "value": 45.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Bracket",
+   "line": 21,
+   "sketch": "Profile sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#width / 2",
+    "value": 25.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": {
+    "endBound": "BLIND",
+    "depth": {
+     "expression": "#width / 2",
+     "value": 25.0
+    }
+   }
+  },
+  {
+   "type": "sketch",
+   "name": "Base hole sketch",
+   "line": 30,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "hole",
+     "kind": "circle",
+     "center": [
+      32.5,
+      0.0
+     ],
+     "radius": 2.75,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "hole",
+     "value": {
+      "expression": "2 * (#holeDiameter / 2)",
+      "value": 5.5
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "hole.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "(#baseLength + #thickness) / 2",
+      "value": 32.5
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "HORIZONTAL",
+     "first": "hole.center",
+     "second": "origin"
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Base hole",
+   "line": 33,
+   "sketch": "Base hole sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "THROUGH_ALL",
+   "depth": null,
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Bracket"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Upright hole sketch",
+   "line": 41,
+   "plane": "Right",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "hole",
+     "kind": "circle",
+     "center": [
+      0.0,
+      25.0
+     ],
+     "radius": 2.75,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "hole",
+     "value": {
+      "expression": "2 * (#holeDiameter / 2)",
+      "value": 5.5
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "VERTICAL",
+     "first": "hole.center",
+     "second": "origin"
+    },
+    {
+     "id": "pos1y",
+     "type": "DISTANCE",
+     "first": "hole.center",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "(#height + #thickness) / 2",
+      "value": 25.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Upright hole",
+   "line": 44,
+   "sketch": "Upright hole sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "THROUGH_ALL",
+   "depth": null,
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Bracket"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "fillet",
+   "name": "Inside fillet",
+   "line": 52,
+   "edges": {
+    "query": "qContainsPoint(qParallelEdges(qCreatedBy(id + \"Bracket\", EntityType.EDGE), vector(0.0, 1.0, 0.0)), vector(5.0, 0.0, 5.0) * millimeter)",
+    "picks": [
+     {
+      "point": [
+       5.0,
+       0.0,
+       5.0
+      ],
+      "curve": "line"
+     }
+    ]
+   },
+   "radius": {
+    "expression": "3 mm",
+    "value": 3.0
+   },
+   "tangentPropagation": true
+  }
+ ],
+ "stoppedAt": null
+}

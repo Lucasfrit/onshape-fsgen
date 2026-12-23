@@ -1,0 +1,515 @@
+{
+ "format": "fsgen-tree/1",
+ "name": "flange",
+ "fsgenVersion": "0.2.0",
+ "script": "flange.fs",
+ "units": {
+  "length": "mm",
+  "angle": "deg"
+ },
+ "variables": [
+  {
+   "name": "flangeDiameter",
+   "type": "LENGTH",
+   "expression": "60 mm",
+   "value": 60.0,
+   "description": ""
+  },
+  {
+   "name": "flangeThickness",
+   "type": "LENGTH",
+   "expression": "8 mm",
+   "value": 8.0,
+   "description": ""
+  },
+  {
+   "name": "hubDiameter",
+   "type": "LENGTH",
+   "expression": "30 mm",
+   "value": 30.0,
+   "description": ""
+  },
+  {
+   "name": "hubHeight",
+   "type": "LENGTH",
+   "expression": "20 mm",
+   "value": 20.0,
+   "description": ""
+  },
+  {
+   "name": "boreDiameter",
+   "type": "LENGTH",
+   "expression": "12 mm",
+   "value": 12.0,
+   "description": ""
+  },
+  {
+   "name": "boltCircle",
+   "type": "LENGTH",
+   "expression": "45 mm",
+   "value": 45.0,
+   "description": ""
+  },
+  {
+   "name": "boltDiameter",
+   "type": "LENGTH",
+   "expression": "5.5 mm",
+   "value": 5.5,
+   "description": ""
+  },
+  {
+   "name": "boltCount",
+   "type": "NUMBER",
+   "expression": "6",
+   "value": 6.0,
+   "description": ""
+  }
+ ],
+ "features": [
+  {
+   "type": "sketch",
+   "name": "Profile sketch",
+   "line": 18,
+   "plane": "Front",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "outline.0",
+     "kind": "line",
+     "start": [
+      6.0,
+      0.0
+     ],
+     "end": [
+      30.0,
+      0.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.1",
+     "kind": "line",
+     "start": [
+      30.0,
+      0.0
+     ],
+     "end": [
+      30.0,
+      8.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.2",
+     "kind": "line",
+     "start": [
+      30.0,
+      8.0
+     ],
+     "end": [
+      15.0,
+      8.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.3",
+     "kind": "line",
+     "start": [
+      15.0,
+      8.0
+     ],
+     "end": [
+      15.0,
+      28.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.4",
+     "kind": "line",
+     "start": [
+      15.0,
+      28.0
+     ],
+     "end": [
+      6.0,
+      28.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.5",
+     "kind": "line",
+     "start": [
+      6.0,
+      28.0
+     ],
+     "end": [
+      6.0,
+      0.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "axis",
+     "kind": "line",
+     "start": [
+      0.0,
+      0.0
+     ],
+     "end": [
+      0.0,
+      10.0
+     ],
+     "construction": true,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_outline_0_start_outline_5_end",
+     "type": "COINCIDENT",
+     "first": "outline.0.start",
+     "second": "outline.5.end"
+    },
+    {
+     "id": "co_outline_0_end_outline_1_start",
+     "type": "COINCIDENT",
+     "first": "outline.0.end",
+     "second": "outline.1.start"
+    },
+    {
+     "id": "co_outline_1_end_outline_2_start",
+     "type": "COINCIDENT",
+     "first": "outline.1.end",
+     "second": "outline.2.start"
+    },
+    {
+     "id": "co_outline_2_end_outline_3_start",
+     "type": "COINCIDENT",
+     "first": "outline.2.end",
+     "second": "outline.3.start"
+    },
+    {
+     "id": "co_outline_3_end_outline_4_start",
+     "type": "COINCIDENT",
+     "first": "outline.3.end",
+     "second": "outline.4.start"
+    },
+    {
+     "id": "co_outline_4_end_outline_5_start",
+     "type": "COINCIDENT",
+     "first": "outline.4.end",
+     "second": "outline.5.start"
+    },
+    {
+     "id": "origin_axis_start",
+     "type": "COINCIDENT",
+     "first": "axis.start",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_outline_0_start_x",
+     "type": "DISTANCE",
+     "first": "outline.0.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#boreDiameter / 2",
+      "value": 6.0
+     }
+    },
+    {
+     "id": "vtx_outline_0_start_y",
+     "type": "HORIZONTAL",
+     "first": "outline.0.start",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_outline_0_end_x",
+     "type": "DISTANCE",
+     "first": "outline.0.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#flangeDiameter / 2",
+      "value": 30.0
+     }
+    },
+    {
+     "id": "vtx_outline_0_end_y",
+     "type": "HORIZONTAL",
+     "first": "outline.0.end",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_outline_1_end_x",
+     "type": "DISTANCE",
+     "first": "outline.1.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#flangeDiameter / 2",
+      "value": 30.0
+     }
+    },
+    {
+     "id": "vtx_outline_1_end_y",
+     "type": "DISTANCE",
+     "first": "outline.1.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#flangeThickness",
+      "value": 8.0
+     }
+    },
+    {
+     "id": "vtx_outline_2_end_x",
+     "type": "DISTANCE",
+     "first": "outline.2.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#hubDiameter / 2",
+      "value": 15.0
+     }
+    },
+    {
+     "id": "vtx_outline_2_end_y",
+     "type": "DISTANCE",
+     "first": "outline.2.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#flangeThickness",
+      "value": 8.0
+     }
+    },
+    {
+     "id": "vtx_outline_3_end_x",
+     "type": "DISTANCE",
+     "first": "outline.3.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#hubDiameter / 2",
+      "value": 15.0
+     }
+    },
+    {
+     "id": "vtx_outline_3_end_y",
+     "type": "DISTANCE",
+     "first": "outline.3.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#flangeThickness + #hubHeight",
+      "value": 28.0
+     }
+    },
+    {
+     "id": "vtx_outline_4_end_x",
+     "type": "DISTANCE",
+     "first": "outline.4.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#boreDiameter / 2",
+      "value": 6.0
+     }
+    },
+    {
+     "id": "vtx_outline_4_end_y",
+     "type": "DISTANCE",
+     "first": "outline.4.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#flangeThickness + #hubHeight",
+      "value": 28.0
+     }
+    },
+    {
+     "id": "v_axis",
+     "type": "VERTICAL",
+     "first": "axis"
+    }
+   ]
+  },
+  {
+   "type": "revolve",
+   "name": "Body",
+   "line": 26,
+   "sketch": "Profile sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "axis": {
+    "query": "sketchEntityQuery(id + \"Profile sketch\", EntityType.EDGE, \"axis\")",
+    "line": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "direction": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "sketchLine": {
+     "sketch": "Profile sketch",
+     "entity": "axis"
+    }
+   },
+   "operation": "NEW",
+   "full": true,
+   "angle": null,
+   "symmetric": false,
+   "oppositeDirection": false,
+   "scope": null
+  },
+  {
+   "type": "sketch",
+   "name": "Bolt hole sketch",
+   "line": 31,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "hole",
+     "kind": "circle",
+     "center": [
+      22.5,
+      0.0
+     ],
+     "radius": 2.75,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "hole",
+     "value": {
+      "expression": "2 * (#boltDiameter / 2)",
+      "value": 5.5
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "hole.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#boltCircle / 2",
+      "value": 22.5
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "HORIZONTAL",
+     "first": "hole.center",
+     "second": "origin"
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Bolt hole",
+   "line": 34,
+   "sketch": "Bolt hole sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "THROUGH_ALL",
+   "depth": null,
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Body"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "circularPattern",
+   "name": "Bolt pattern",
+   "line": 40,
+   "features": [
+    "Bolt hole"
+   ],
+   "axis": {
+    "query": "sketchEntityQuery(id + \"Profile sketch\", EntityType.EDGE, \"axis\")",
+    "line": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "direction": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   },
+   "angle": {
+    "expression": "360 deg",
+    "value": 360.0
+   },
+   "count": {
+    "expression": "#boltCount",
+    "value": 6.0
+   },
+   "equalSpace": true,
+   "oppositeDirection": false
+  },
+  {
+   "type": "chamfer",
+   "name": "Rim chamfer",
+   "line": 49,
+   "edges": {
+    "query": "qContainsPoint(qCreatedBy(id + \"Body\", EntityType.EDGE), vector(30.0, 0.0, 8.0) * millimeter)",
+    "picks": [
+     {
+      "point": [
+       -30.0,
+       0.0,
+       8.0
+      ],
+      "curve": "circle"
+     },
+     {
+      "point": [
+       30.0,
+       0.0,
+       4.0
+      ],
+      "curve": "line"
+     }
+    ]
+   },
+   "width": {
+    "expression": "1 mm",
+    "value": 1.0
+   },
+   "tangentPropagation": true
+  }
+ ],
+ "stoppedAt": null
+}

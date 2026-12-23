@@ -1,0 +1,1283 @@
+{
+ "format": "fsgen-tree/1",
+ "name": "m12_bolt_nut",
+ "fsgenVersion": "0.2.0",
+ "script": "m12_bolt_nut.fs",
+ "units": {
+  "length": "mm",
+  "angle": "deg"
+ },
+ "variables": [
+  {
+   "name": "majorDiameter",
+   "type": "LENGTH",
+   "expression": "12 mm",
+   "value": 12.0,
+   "description": ""
+  },
+  {
+   "name": "threadPitch",
+   "type": "LENGTH",
+   "expression": "2 mm",
+   "value": 2.0,
+   "description": ""
+  },
+  {
+   "name": "clearance",
+   "type": "LENGTH",
+   "expression": "0.2 mm",
+   "value": 0.2,
+   "description": ""
+  },
+  {
+   "name": "threadTurns",
+   "type": "NUMBER",
+   "expression": "12",
+   "value": 12.0,
+   "description": ""
+  },
+  {
+   "name": "nutTurns",
+   "type": "NUMBER",
+   "expression": "4",
+   "value": 4.0,
+   "description": ""
+  }
+ ],
+ "features": [
+  {
+   "type": "sketch",
+   "name": "Head sketch",
+   "line": 29,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "hex.0",
+     "kind": "line",
+     "start": [
+      10.3923,
+      0.0
+     ],
+     "end": [
+      5.19615,
+      8.999995804
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.1",
+     "kind": "line",
+     "start": [
+      5.19615,
+      8.999995804
+     ],
+     "end": [
+      -5.19615,
+      8.999995804
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.2",
+     "kind": "line",
+     "start": [
+      -5.19615,
+      8.999995804
+     ],
+     "end": [
+      -10.3923,
+      0.0
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.3",
+     "kind": "line",
+     "start": [
+      -10.3923,
+      0.0
+     ],
+     "end": [
+      -5.19615,
+      -8.999995804
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.4",
+     "kind": "line",
+     "start": [
+      -5.19615,
+      -8.999995804
+     ],
+     "end": [
+      5.19615,
+      -8.999995804
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.5",
+     "kind": "line",
+     "start": [
+      5.19615,
+      -8.999995804
+     ],
+     "end": [
+      10.3923,
+      0.0
+     ],
+     "construction": false,
+     "of": "hex"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_hex_0_start_hex_5_end",
+     "type": "COINCIDENT",
+     "first": "hex.0.start",
+     "second": "hex.5.end"
+    },
+    {
+     "id": "co_hex_0_end_hex_1_start",
+     "type": "COINCIDENT",
+     "first": "hex.0.end",
+     "second": "hex.1.start"
+    },
+    {
+     "id": "co_hex_1_end_hex_2_start",
+     "type": "COINCIDENT",
+     "first": "hex.1.end",
+     "second": "hex.2.start"
+    },
+    {
+     "id": "co_hex_2_end_hex_3_start",
+     "type": "COINCIDENT",
+     "first": "hex.2.end",
+     "second": "hex.3.start"
+    },
+    {
+     "id": "co_hex_3_end_hex_4_start",
+     "type": "COINCIDENT",
+     "first": "hex.3.end",
+     "second": "hex.4.start"
+    },
+    {
+     "id": "co_hex_4_end_hex_5_start",
+     "type": "COINCIDENT",
+     "first": "hex.4.end",
+     "second": "hex.5.start"
+    },
+    {
+     "id": "vtx_hex_0_start_x",
+     "type": "DISTANCE",
+     "first": "hex.0.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "10.3923 mm",
+      "value": 10.3923
+     }
+    },
+    {
+     "id": "vtx_hex_0_start_y",
+     "type": "HORIZONTAL",
+     "first": "hex.0.start",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_hex_0_end_x",
+     "type": "DISTANCE",
+     "first": "hex.0.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "5.19615 mm",
+      "value": 5.19615
+     }
+    },
+    {
+     "id": "vtx_hex_0_end_y",
+     "type": "DISTANCE",
+     "first": "hex.0.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9 mm",
+      "value": 9.0
+     }
+    },
+    {
+     "id": "vtx_hex_1_end_x",
+     "type": "DISTANCE",
+     "first": "hex.1.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "5.19615 mm",
+      "value": 5.19615
+     }
+    },
+    {
+     "id": "vtx_hex_1_end_y",
+     "type": "DISTANCE",
+     "first": "hex.1.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9 mm",
+      "value": 9.0
+     }
+    },
+    {
+     "id": "vtx_hex_2_end_x",
+     "type": "DISTANCE",
+     "first": "hex.2.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "10.3923 mm",
+      "value": 10.3923
+     }
+    },
+    {
+     "id": "vtx_hex_2_end_y",
+     "type": "HORIZONTAL",
+     "first": "hex.2.end",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_hex_3_end_x",
+     "type": "DISTANCE",
+     "first": "hex.3.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "5.19615 mm",
+      "value": 5.19615
+     }
+    },
+    {
+     "id": "vtx_hex_3_end_y",
+     "type": "DISTANCE",
+     "first": "hex.3.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9 mm",
+      "value": 9.0
+     }
+    },
+    {
+     "id": "vtx_hex_4_end_x",
+     "type": "DISTANCE",
+     "first": "hex.4.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "5.19615 mm",
+      "value": 5.19615
+     }
+    },
+    {
+     "id": "vtx_hex_4_end_y",
+     "type": "DISTANCE",
+     "first": "hex.4.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9 mm",
+      "value": 9.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Bolt",
+   "line": 32,
+   "sketch": "Head sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "7.5 mm",
+    "value": 7.5
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": null
+  },
+  {
+   "type": "plane",
+   "name": "Head top",
+   "line": 34,
+   "base": "Top",
+   "offset": {
+    "expression": "7.5 mm",
+    "value": 7.5
+   },
+   "oppositeDirection": false
+  },
+  {
+   "type": "sketch",
+   "name": "Core sketch",
+   "line": 35,
+   "plane": "Head top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "core",
+     "kind": "circle",
+     "center": [
+      0.0,
+      0.0
+     ],
+     "radius": 4.9174,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "origin_core_center",
+     "type": "COINCIDENT",
+     "first": "core.center",
+     "second": "origin"
+    },
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "core",
+     "value": {
+      "expression": "2 * (#majorDiameter / 2 - (0.5413 * #threadPitch))",
+      "value": 9.8348
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Core",
+   "line": 38,
+   "sketch": "Core sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "ADD",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "(#threadTurns + 2) * #threadPitch",
+    "value": 28.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Bolt"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "plane",
+   "name": "Thread start",
+   "line": 47,
+   "base": "Top",
+   "offset": {
+    "expression": "9.5 mm",
+    "value": 9.5
+   },
+   "oppositeDirection": false
+  },
+  {
+   "type": "sketch",
+   "name": "Bolt helix sketch",
+   "line": 48,
+   "plane": "Thread start",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "helixCircle",
+     "kind": "circle",
+     "center": [
+      0.0,
+      0.0
+     ],
+     "radius": 4.9174,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "origin_helixCircle_center",
+     "type": "COINCIDENT",
+     "first": "helixCircle.center",
+     "second": "origin"
+    },
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "helixCircle",
+     "value": {
+      "expression": "2 * (#majorDiameter / 2 - (0.5413 * #threadPitch))",
+      "value": 9.8348
+     }
+    }
+   ]
+  },
+  {
+   "type": "helix",
+   "name": "Bolt helix",
+   "line": 51,
+   "axisType": "CIRCLE",
+   "pathType": "TURNS_PITCH",
+   "handedness": "CW",
+   "oppositeDirection": false,
+   "world": {
+    "origin": [
+     0.0,
+     0.0,
+     9.5
+    ],
+    "direction": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "start": [
+     4.9174,
+     0.0,
+     9.5
+    ],
+    "turns": 12.0,
+    "pitch": 2.0,
+    "clockwise": true
+   },
+   "reference": {
+    "query": "sketchEntityQuery(id + \"Bolt helix sketch\", EntityType.EDGE, \"helixCircle\")",
+    "sketchEntity": {
+     "sketch": "Bolt helix sketch",
+     "entity": "helixCircle"
+    }
+   },
+   "revolutions": {
+    "expression": "#threadTurns",
+    "value": 12.0
+   },
+   "helicalPitch": {
+    "expression": "#threadPitch",
+    "value": 2.0
+   }
+  },
+  {
+   "type": "sketch",
+   "name": "Bolt thread profile",
+   "line": 59,
+   "plane": "Front",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "ridge.0",
+     "kind": "line",
+     "start": [
+      4.7174,
+      9.634
+     ],
+     "end": [
+      6.0,
+      10.375
+     ],
+     "construction": false,
+     "of": "ridge"
+    },
+    {
+     "id": "ridge.1",
+     "kind": "line",
+     "start": [
+      6.0,
+      10.375
+     ],
+     "end": [
+      6.0,
+      10.625
+     ],
+     "construction": false,
+     "of": "ridge"
+    },
+    {
+     "id": "ridge.2",
+     "kind": "line",
+     "start": [
+      6.0,
+      10.625
+     ],
+     "end": [
+      4.7174,
+      11.366
+     ],
+     "construction": false,
+     "of": "ridge"
+    },
+    {
+     "id": "ridge.3",
+     "kind": "line",
+     "start": [
+      4.7174,
+      11.366
+     ],
+     "end": [
+      4.7174,
+      9.634
+     ],
+     "construction": false,
+     "of": "ridge"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_ridge_0_start_ridge_3_end",
+     "type": "COINCIDENT",
+     "first": "ridge.0.start",
+     "second": "ridge.3.end"
+    },
+    {
+     "id": "co_ridge_0_end_ridge_1_start",
+     "type": "COINCIDENT",
+     "first": "ridge.0.end",
+     "second": "ridge.1.start"
+    },
+    {
+     "id": "co_ridge_1_end_ridge_2_start",
+     "type": "COINCIDENT",
+     "first": "ridge.1.end",
+     "second": "ridge.2.start"
+    },
+    {
+     "id": "co_ridge_2_end_ridge_3_start",
+     "type": "COINCIDENT",
+     "first": "ridge.2.end",
+     "second": "ridge.3.start"
+    },
+    {
+     "id": "vtx_ridge_0_start_x",
+     "type": "DISTANCE",
+     "first": "ridge.0.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#majorDiameter / 2 - (0.5413 * #threadPitch) - (0.1 * #threadPitch)",
+      "value": 4.7174
+     }
+    },
+    {
+     "id": "vtx_ridge_0_start_y",
+     "type": "DISTANCE",
+     "first": "ridge.0.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9.5 mm + 0.067 * #threadPitch",
+      "value": 9.634
+     }
+    },
+    {
+     "id": "vtx_ridge_0_end_x",
+     "type": "DISTANCE",
+     "first": "ridge.0.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#majorDiameter / 2",
+      "value": 6.0
+     }
+    },
+    {
+     "id": "vtx_ridge_0_end_y",
+     "type": "DISTANCE",
+     "first": "ridge.0.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9.5 mm + 0.4375 * #threadPitch",
+      "value": 10.375
+     }
+    },
+    {
+     "id": "vtx_ridge_1_end_x",
+     "type": "DISTANCE",
+     "first": "ridge.1.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#majorDiameter / 2",
+      "value": 6.0
+     }
+    },
+    {
+     "id": "vtx_ridge_1_end_y",
+     "type": "DISTANCE",
+     "first": "ridge.1.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9.5 mm + 0.5625 * #threadPitch",
+      "value": 10.625
+     }
+    },
+    {
+     "id": "vtx_ridge_2_end_x",
+     "type": "DISTANCE",
+     "first": "ridge.2.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#majorDiameter / 2 - (0.5413 * #threadPitch) - (0.1 * #threadPitch)",
+      "value": 4.7174
+     }
+    },
+    {
+     "id": "vtx_ridge_2_end_y",
+     "type": "DISTANCE",
+     "first": "ridge.2.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9.5 mm + 0.933 * #threadPitch",
+      "value": 11.366
+     }
+    }
+   ]
+  },
+  {
+   "type": "sweep",
+   "name": "Bolt thread",
+   "line": 67,
+   "sketch": "Bolt thread profile",
+   "regions": {
+    "kind": "all"
+   },
+   "path": {
+    "query": "qCreatedBy(id + \"Bolt helix\", EntityType.EDGE)",
+    "feature": "Bolt helix"
+   },
+   "operation": "ADD",
+   "scope": [
+    "Bolt"
+   ]
+  },
+  {
+   "type": "sketch",
+   "name": "Nut sketch",
+   "line": 75,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "hex.0",
+     "kind": "line",
+     "start": [
+      40.3923,
+      0.0
+     ],
+     "end": [
+      35.19615,
+      8.999995804
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.1",
+     "kind": "line",
+     "start": [
+      35.19615,
+      8.999995804
+     ],
+     "end": [
+      24.80385,
+      8.999995804
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.2",
+     "kind": "line",
+     "start": [
+      24.80385,
+      8.999995804
+     ],
+     "end": [
+      19.6077,
+      0.0
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.3",
+     "kind": "line",
+     "start": [
+      19.6077,
+      0.0
+     ],
+     "end": [
+      24.80385,
+      -8.999995804
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.4",
+     "kind": "line",
+     "start": [
+      24.80385,
+      -8.999995804
+     ],
+     "end": [
+      35.19615,
+      -8.999995804
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "hex.5",
+     "kind": "line",
+     "start": [
+      35.19615,
+      -8.999995804
+     ],
+     "end": [
+      40.3923,
+      0.0
+     ],
+     "construction": false,
+     "of": "hex"
+    },
+    {
+     "id": "bore",
+     "kind": "circle",
+     "center": [
+      30.0,
+      0.0
+     ],
+     "radius": 6.2,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_hex_0_start_hex_5_end",
+     "type": "COINCIDENT",
+     "first": "hex.0.start",
+     "second": "hex.5.end"
+    },
+    {
+     "id": "co_hex_0_end_hex_1_start",
+     "type": "COINCIDENT",
+     "first": "hex.0.end",
+     "second": "hex.1.start"
+    },
+    {
+     "id": "co_hex_1_end_hex_2_start",
+     "type": "COINCIDENT",
+     "first": "hex.1.end",
+     "second": "hex.2.start"
+    },
+    {
+     "id": "co_hex_2_end_hex_3_start",
+     "type": "COINCIDENT",
+     "first": "hex.2.end",
+     "second": "hex.3.start"
+    },
+    {
+     "id": "co_hex_3_end_hex_4_start",
+     "type": "COINCIDENT",
+     "first": "hex.3.end",
+     "second": "hex.4.start"
+    },
+    {
+     "id": "co_hex_4_end_hex_5_start",
+     "type": "COINCIDENT",
+     "first": "hex.4.end",
+     "second": "hex.5.start"
+    },
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "bore",
+     "value": {
+      "expression": "2 * (#majorDiameter / 2 + #clearance)",
+      "value": 12.4
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "bore.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "30 mm",
+      "value": 30.0
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "HORIZONTAL",
+     "first": "bore.center",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_hex_0_start_x",
+     "type": "DISTANCE",
+     "first": "hex.0.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "40.3923 mm",
+      "value": 40.3923
+     }
+    },
+    {
+     "id": "vtx_hex_0_start_y",
+     "type": "HORIZONTAL",
+     "first": "hex.0.start",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_hex_0_end_x",
+     "type": "DISTANCE",
+     "first": "hex.0.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "35.1962 mm",
+      "value": 35.1962
+     }
+    },
+    {
+     "id": "vtx_hex_0_end_y",
+     "type": "DISTANCE",
+     "first": "hex.0.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9 mm",
+      "value": 9.0
+     }
+    },
+    {
+     "id": "vtx_hex_1_end_x",
+     "type": "DISTANCE",
+     "first": "hex.1.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "24.8039 mm",
+      "value": 24.8039
+     }
+    },
+    {
+     "id": "vtx_hex_1_end_y",
+     "type": "DISTANCE",
+     "first": "hex.1.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9 mm",
+      "value": 9.0
+     }
+    },
+    {
+     "id": "vtx_hex_2_end_x",
+     "type": "DISTANCE",
+     "first": "hex.2.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "19.6077 mm",
+      "value": 19.6077
+     }
+    },
+    {
+     "id": "vtx_hex_2_end_y",
+     "type": "HORIZONTAL",
+     "first": "hex.2.end",
+     "second": "origin"
+    },
+    {
+     "id": "vtx_hex_3_end_x",
+     "type": "DISTANCE",
+     "first": "hex.3.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "24.8038 mm",
+      "value": 24.8038
+     }
+    },
+    {
+     "id": "vtx_hex_3_end_y",
+     "type": "DISTANCE",
+     "first": "hex.3.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9 mm",
+      "value": 9.0
+     }
+    },
+    {
+     "id": "vtx_hex_4_end_x",
+     "type": "DISTANCE",
+     "first": "hex.4.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "35.1962 mm",
+      "value": 35.1962
+     }
+    },
+    {
+     "id": "vtx_hex_4_end_y",
+     "type": "DISTANCE",
+     "first": "hex.4.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "9 mm",
+      "value": 9.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Nut",
+   "line": 79,
+   "sketch": "Nut sketch",
+   "regions": {
+    "kind": "outer"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "(#nutTurns + 1) * #threadPitch",
+    "value": 10.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": null
+  },
+  {
+   "type": "sketch",
+   "name": "Nut helix sketch",
+   "line": 82,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "helixCircle",
+     "kind": "circle",
+     "center": [
+      30.0,
+      0.0
+     ],
+     "radius": 6.2,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "helixCircle",
+     "value": {
+      "expression": "2 * (#majorDiameter / 2 + #clearance)",
+      "value": 12.4
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "helixCircle.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "30 mm",
+      "value": 30.0
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "HORIZONTAL",
+     "first": "helixCircle.center",
+     "second": "origin"
+    }
+   ]
+  },
+  {
+   "type": "helix",
+   "name": "Nut helix",
+   "line": 85,
+   "axisType": "CIRCLE",
+   "pathType": "TURNS_PITCH",
+   "handedness": "CW",
+   "oppositeDirection": false,
+   "world": {
+    "origin": [
+     30.0,
+     0.0,
+     0.0
+    ],
+    "direction": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "start": [
+     36.2,
+     0.0,
+     0.0
+    ],
+    "turns": 4.0,
+    "pitch": 2.0,
+    "clockwise": true
+   },
+   "reference": {
+    "query": "sketchEntityQuery(id + \"Nut helix sketch\", EntityType.EDGE, \"helixCircle\")",
+    "sketchEntity": {
+     "sketch": "Nut helix sketch",
+     "entity": "helixCircle"
+    }
+   },
+   "revolutions": {
+    "expression": "#nutTurns",
+    "value": 4.0
+   },
+   "helicalPitch": {
+    "expression": "#threadPitch",
+    "value": 2.0
+   }
+  },
+  {
+   "type": "sketch",
+   "name": "Nut thread profile",
+   "line": 93,
+   "plane": "Front",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "ridge.0",
+     "kind": "line",
+     "start": [
+      36.4,
+      0.0096
+     ],
+     "end": [
+      35.1174,
+      0.75
+     ],
+     "construction": false,
+     "of": "ridge"
+    },
+    {
+     "id": "ridge.1",
+     "kind": "line",
+     "start": [
+      35.1174,
+      0.75
+     ],
+     "end": [
+      35.1174,
+      1.25
+     ],
+     "construction": false,
+     "of": "ridge"
+    },
+    {
+     "id": "ridge.2",
+     "kind": "line",
+     "start": [
+      35.1174,
+      1.25
+     ],
+     "end": [
+      36.4,
+      1.9904
+     ],
+     "construction": false,
+     "of": "ridge"
+    },
+    {
+     "id": "ridge.3",
+     "kind": "line",
+     "start": [
+      36.4,
+      1.9904
+     ],
+     "end": [
+      36.4,
+      0.0096
+     ],
+     "construction": false,
+     "of": "ridge"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_ridge_0_start_ridge_3_end",
+     "type": "COINCIDENT",
+     "first": "ridge.0.start",
+     "second": "ridge.3.end"
+    },
+    {
+     "id": "co_ridge_0_end_ridge_1_start",
+     "type": "COINCIDENT",
+     "first": "ridge.0.end",
+     "second": "ridge.1.start"
+    },
+    {
+     "id": "co_ridge_1_end_ridge_2_start",
+     "type": "COINCIDENT",
+     "first": "ridge.1.end",
+     "second": "ridge.2.start"
+    },
+    {
+     "id": "co_ridge_2_end_ridge_3_start",
+     "type": "COINCIDENT",
+     "first": "ridge.2.end",
+     "second": "ridge.3.start"
+    },
+    {
+     "id": "vtx_ridge_0_start_x",
+     "type": "DISTANCE",
+     "first": "ridge.0.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "30 mm + #majorDiameter / 2 + #clearance + 0.1 * #threadPitch",
+      "value": 36.4
+     }
+    },
+    {
+     "id": "vtx_ridge_0_start_y",
+     "type": "DISTANCE",
+     "first": "ridge.0.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "0.0048 * #threadPitch",
+      "value": 0.0096
+     }
+    },
+    {
+     "id": "vtx_ridge_0_end_x",
+     "type": "DISTANCE",
+     "first": "ridge.0.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "30 mm + #majorDiameter / 2 - (0.5413 * #threadPitch) + #clearance",
+      "value": 35.1174
+     }
+    },
+    {
+     "id": "vtx_ridge_0_end_y",
+     "type": "DISTANCE",
+     "first": "ridge.0.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "0.375 * #threadPitch",
+      "value": 0.75
+     }
+    },
+    {
+     "id": "vtx_ridge_1_end_x",
+     "type": "DISTANCE",
+     "first": "ridge.1.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "30 mm + #majorDiameter / 2 - (0.5413 * #threadPitch) + #clearance",
+      "value": 35.1174
+     }
+    },
+    {
+     "id": "vtx_ridge_1_end_y",
+     "type": "DISTANCE",
+     "first": "ridge.1.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "0.625 * #threadPitch",
+      "value": 1.25
+     }
+    },
+    {
+     "id": "vtx_ridge_2_end_x",
+     "type": "DISTANCE",
+     "first": "ridge.2.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "30 mm + #majorDiameter / 2 + #clearance + 0.1 * #threadPitch",
+      "value": 36.4
+     }
+    },
+    {
+     "id": "vtx_ridge_2_end_y",
+     "type": "DISTANCE",
+     "first": "ridge.2.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "0.9952 * #threadPitch",
+      "value": 1.9904
+     }
+    }
+   ]
+  },
+  {
+   "type": "sweep",
+   "name": "Nut thread",
+   "line": 101,
+   "sketch": "Nut thread profile",
+   "regions": {
+    "kind": "all"
+   },
+   "path": {
+    "query": "qCreatedBy(id + \"Nut helix\", EntityType.EDGE)",
+    "feature": "Nut helix"
+   },
+   "operation": "ADD",
+   "scope": [
+    "Nut"
+   ]
+  }
+ ],
+ "stoppedAt": null
+}

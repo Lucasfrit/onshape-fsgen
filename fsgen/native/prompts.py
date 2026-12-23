@@ -65,7 +65,16 @@ skSolve(sk);
 Constraints are generated for you: shared endpoints become coincident, rectangles get horizontal/vertical
 constraints and width/height dimensions, circles get a diameter, and rectangle corners / circle centers
 are dimensioned from the origin (on Top/Front/Right) -- all using the expressions you wrote. So write
-coordinates in terms of variables. Keep one closed profile per region you extrude; draw holes in their
+coordinates in terms of variables.
+Your own constraints instead (optional; for sketches exported from another CAD program): before skSolve,
+skPoint(sk, "p1", { "position" : p });
+skConstraint(sk, "d1", { "constraintType" : ConstraintType.DISTANCE, "localFirst" : "l1.start", "localSecond" : "l1.end",
+    "direction" : DimensionDirection.HORIZONTAL, "length" : #width });   // direction: MINIMUM (default) | HORIZONTAL | VERTICAL
+Types: COINCIDENT, HORIZONTAL, VERTICAL, PARALLEL, PERPENDICULAR, TANGENT, EQUAL, CONCENTRIC, MIDPOINT, FIX;
+dimensions DISTANCE, LENGTH, RADIUS, DIAMETER ("length") and ANGLE ("angle"). Refs: entity ids, "l1.start"/"l1.end",
+"c1.center", skPoint ids; the origin is "externalSecond" : qCreatedBy(makeId("Origin"), EntityType.VERTEX).
+A sketch with any skConstraint gets only those (plus the corners of each rectangle/polyline): join separate
+segments with COINCIDENT yourself. The geometry must already satisfy every constraint (checked). Keep one closed profile per region you extrude; draw holes in their
 own sketch (or in the same sketch as the outline: qSketchRegion(sketchId, true) keeps only outer regions).
 
 # Standard features (parameter ids are Onshape's; unknown ids are rejected with the valid list)
