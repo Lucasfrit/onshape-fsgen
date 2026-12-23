@@ -60,7 +60,7 @@ test("/auth/callback exchanges the code and returns to the panel with the token 
   let sent;
   await withFetch(
     async (url, init) => {
-      sent = { url: String(url), body: new URLSearchParams(init.body) };
+      sent = sent || { url: String(url), body: new URLSearchParams(init.body) }; // the code exchange, not the refresh after it
       return Response.json({ access_token: "tok.abc", expires_in: 3600, refresh_token: "never-leaves" });
     },
     async () => {
@@ -153,4 +153,30 @@ test("/api proxy: refuses other endpoints and missing tokens, forwards allowed c
 test("everything else is the panel", async () => {
   const r = await worker.fetch(new Request(`${ORIGIN}/?documentId=${D}`), env);
   assert.equal(await r.text(), "panel");
+});
+
+test("sign-in trades the refresh token for a fresh access token, and keeps the first one if that fails", async () => {
+  for (const [refreshOk, want] of [[true, "tok.fresh"], [false, "tok.old"]]) {
+    const nonce = (refreshOk ? "r" : "s").repeat(24);
+    const state = await makeState(env.STATE_SECRET, { ret: "", mode: "popup", nonce });
+    const grants = [];
+    await withFetch(
+      async (_url, init) => {
+        const form = new URLSearchParams(init.body);
+        grants.push(form.get("grant_type"));
+        if (form.get("grant_type") === "authorization_code") {
+          return Response.json({ access_token: "tok.old", refresh_token: "ref.1", expires_in: 2600 });
+        }
+        assert.equal(form.get("refresh_token"), "ref.1");
+        assert.equal(form.get("client_secret"), env.ONSHAPE_CLIENT_SECRET);
+        return refreshOk ? Response.json({ access_token: "tok.fresh", expires_in: 3600 }) : new Response("no", { status: 400 });
+      },
+      async () => {
+        await worker.fetch(new Request(`${ORIGIN}/auth/callback?code=c&state=${encodeURIComponent(state)}`), env);
+      },
+    );
+    assert.deepEqual(grants, ["authorization_code", "refresh_token"]);
+    const r = await worker.fetch(new Request(`${ORIGIN}/auth/poll?nonce=${nonce}`), env);
+    assert.equal((await r.json()).accessToken, want);
+  }
 });

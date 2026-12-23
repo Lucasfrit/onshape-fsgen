@@ -127,6 +127,31 @@ async function authStart(request, env) {
   return Response.redirect(auth.toString(), 302);
 }
 
+// When the app already has access, Onshape's token endpoint can hand back the access token it issued earlier,
+// and the API can reject that one ("invalid_token") while sign-in keeps returning it, even after the user
+// removes and grants the app's access again (seen on 2026-12-23). Trading the refresh token for a new access
+// token right away avoids that; if the trade fails, the first token is kept.
+async function freshToken(tok, env) {
+  if (!tok || !tok.refresh_token) return tok;
+  try {
+    const r = await fetch(new URL("/oauth/token", env.ONSHAPE_OAUTH || "https://oauth.onshape.com"), {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token: tok.refresh_token,
+        client_id: String(env.ONSHAPE_CLIENT_ID || "").trim(),
+        client_secret: String(env.ONSHAPE_CLIENT_SECRET || "").trim(),
+      }),
+    });
+    if (!r.ok) return tok;
+    const fresh = await r.json();
+    return fresh && fresh.access_token ? fresh : tok;
+  } catch {
+    return tok;
+  }
+}
+
 async function authCallback(request, env) {
   const url = new URL(request.url);
   const st = await checkState(env.STATE_SECRET, url.searchParams.get("state"));
@@ -152,7 +177,7 @@ async function authCallback(request, env) {
     );
   }
   if (!r.ok) return html(`Onshape refused the sign-in (${r.status}). Close this and try again.`, 502);
-  const tok = await r.json();
+  const tok = await freshToken(await r.json(), env);
   if (st.mode === "popup") {
     // Hand the token to the panel that opened this window (same origin only). If the browser cut the link to the
     // opener (Onshape's sign-in page can isolate the window), park it for the panel to collect by its nonce.

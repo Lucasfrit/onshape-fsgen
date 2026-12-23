@@ -33,7 +33,7 @@ The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` 
   secret) and forwards the panel's API calls to Onshape. It forwards only the seven endpoints the app uses
   (add/update feature, evaluate FeatureScript, mass properties, Variable Studio create/set/reference), stores
   nothing, and never sees cookies. The access token lives in the panel's tab and expires after an
-  hour; the refresh token is not kept.
+  hour; the refresh token is used once at sign-in (see "Not done yet") and not kept.
 - Insert order, as `push_trace` does it: Variable Studio (3 requests), then each feature (1 request). A sketch
   that does not solve is re-sent without its dimensions (1 more). A sketch on a part face first measures the face's
   x-axis (1 more) and picks the bundle's pre-turned variant; a face at an odd angle is turned by the app and sent
@@ -49,7 +49,7 @@ The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` 
 
 ```
 cd onshape-app
-npm test                    # 25 tests: golden bundles from tests/bundles/, fake Onshape, worker
+npm test                    # 26 tests: golden bundles from tests/bundles/, fake Onshape, worker
 node test/dev-server.mjs    # the real worker against a fake Onshape on localhost:8787 / :8788
 ```
 
@@ -103,7 +103,8 @@ if the browser cut the link between them. Deployed on https, the sign-in stays i
    shows once you are subscribed, and subscribing needs a store entry. A private store entry with Team visibility
    "No Team" and one free plan was enough to subscribe on the owner's own account (Education plan, 2026-12-23).
    Then open a Part Studio, open the panel, sign in, add `test/bundles/plate.json`: 7 features, 12 requests
-   (11 before the volume was also read first), 23244.385 mm³.
+   (11 before the volume was also read first), 23244.385 mm³. Second live run, 2026-12-23 evening, with the new
+   panel in Onshape's dark theme: same result, after the fresh-token fix below.
 6. **Make it public**: store entry (drafts and the review checklist in [`store/STORE.md`](store/STORE.md)), get the Developer Agreement from Developer
    Relations (DocuSign), then *Request to make store entry public*. Review wants reviewer access, a short
    tutorial from sign-in onwards, and a reason for each permission
@@ -118,7 +119,10 @@ if the browser cut the link between them. Deployed on https, the sign-in stays i
   sketches (whether evalFeatureScript returns the face's x-axis in the shape `simplify` expects) and the deployed,
   https worker with in-panel sign-in.
 - Enterprise domains (`<company>.onshape.com`) are not handled: the worker talks to `cad.onshape.com`.
-- No refresh tokens: after an hour, sign in again and press Continue.
+- After an hour, sign in again and press Continue. The refresh token is used once, right after sign-in: when
+  the app already has access, Onshape can hand back an earlier access token that its API then rejects as
+  `invalid_token` (seen 2026-12-23, even after removing and granting access again), so the worker trades the
+  refresh token for a fresh access token straight away. It keeps no refresh token afterwards.
 - Features already in the Part Studio are left alone; the bundle is added at the rollback bar.
 
 ## Where things come from
