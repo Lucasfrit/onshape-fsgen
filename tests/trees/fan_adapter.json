@@ -1,0 +1,880 @@
+{
+ "format": "fsgen-tree/1",
+ "name": "fan_adapter",
+ "fsgenVersion": "0.2.0",
+ "script": "fan_adapter.fs",
+ "units": {
+  "length": "mm",
+  "angle": "deg"
+ },
+ "variables": [
+  {
+   "name": "plateLength",
+   "type": "LENGTH",
+   "expression": "100 mm",
+   "value": 100.0,
+   "description": ""
+  },
+  {
+   "name": "plateWidth",
+   "type": "LENGTH",
+   "expression": "60 mm",
+   "value": 60.0,
+   "description": ""
+  },
+  {
+   "name": "plateThickness",
+   "type": "LENGTH",
+   "expression": "3 mm",
+   "value": 3.0,
+   "description": ""
+  },
+  {
+   "name": "slotWidth",
+   "type": "LENGTH",
+   "expression": "4 mm",
+   "value": 4.0,
+   "description": ""
+  },
+  {
+   "name": "slotLength",
+   "type": "LENGTH",
+   "expression": "40 mm",
+   "value": 40.0,
+   "description": ""
+  },
+  {
+   "name": "slotPitch",
+   "type": "LENGTH",
+   "expression": "8 mm",
+   "value": 8.0,
+   "description": ""
+  },
+  {
+   "name": "slotCount",
+   "type": "NUMBER",
+   "expression": "6",
+   "value": 6.0,
+   "description": ""
+  },
+  {
+   "name": "loftSquare",
+   "type": "LENGTH",
+   "expression": "40 mm",
+   "value": 40.0,
+   "description": ""
+  },
+  {
+   "name": "loftCircleDiameter",
+   "type": "LENGTH",
+   "expression": "30 mm",
+   "value": 30.0,
+   "description": ""
+  },
+  {
+   "name": "loftHeight",
+   "type": "LENGTH",
+   "expression": "25 mm",
+   "value": 25.0,
+   "description": ""
+  },
+  {
+   "name": "holeDiameter",
+   "type": "LENGTH",
+   "expression": "3.4 mm",
+   "value": 3.4,
+   "description": ""
+  },
+  {
+   "name": "holeInset",
+   "type": "LENGTH",
+   "expression": "5 mm",
+   "value": 5.0,
+   "description": ""
+  }
+ ],
+ "features": [
+  {
+   "type": "sketch",
+   "name": "Base plate sketch",
+   "line": 24,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "outline.bottom",
+     "kind": "line",
+     "start": [
+      -50.0,
+      -30.0
+     ],
+     "end": [
+      50.0,
+      -30.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.right",
+     "kind": "line",
+     "start": [
+      50.0,
+      -30.0
+     ],
+     "end": [
+      50.0,
+      30.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.top",
+     "kind": "line",
+     "start": [
+      50.0,
+      30.0
+     ],
+     "end": [
+      -50.0,
+      30.0
+     ],
+     "construction": false,
+     "of": "outline"
+    },
+    {
+     "id": "outline.left",
+     "kind": "line",
+     "start": [
+      -50.0,
+      30.0
+     ],
+     "end": [
+      -50.0,
+      -30.0
+     ],
+     "construction": false,
+     "of": "outline"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_outline_bottom_start_outline_left_end",
+     "type": "COINCIDENT",
+     "first": "outline.bottom.start",
+     "second": "outline.left.end"
+    },
+    {
+     "id": "co_outline_bottom_end_outline_right_start",
+     "type": "COINCIDENT",
+     "first": "outline.bottom.end",
+     "second": "outline.right.start"
+    },
+    {
+     "id": "co_outline_right_end_outline_top_start",
+     "type": "COINCIDENT",
+     "first": "outline.right.end",
+     "second": "outline.top.start"
+    },
+    {
+     "id": "co_outline_top_end_outline_left_start",
+     "type": "COINCIDENT",
+     "first": "outline.top.end",
+     "second": "outline.left.start"
+    },
+    {
+     "id": "h_outline_bottom",
+     "type": "HORIZONTAL",
+     "first": "outline.bottom"
+    },
+    {
+     "id": "h_outline_top",
+     "type": "HORIZONTAL",
+     "first": "outline.top"
+    },
+    {
+     "id": "v_outline_right",
+     "type": "VERTICAL",
+     "first": "outline.right"
+    },
+    {
+     "id": "v_outline_left",
+     "type": "VERTICAL",
+     "first": "outline.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "outline.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#plateLength / 2 - (-#plateLength / 2)",
+      "value": 100.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "outline.right.start",
+     "second": "outline.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#plateWidth / 2 - (-#plateWidth / 2)",
+      "value": 60.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#plateLength / 2)",
+      "value": 50.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "outline.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#plateWidth / 2)",
+      "value": 30.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Base plate",
+   "line": 29,
+   "sketch": "Base plate sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "NEW",
+   "endBound": "BLIND",
+   "depth": {
+    "expression": "#plateThickness",
+    "value": 3.0
+   },
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": null,
+   "secondDirection": null
+  },
+  {
+   "type": "plane",
+   "name": "Plate top plane",
+   "line": 36,
+   "base": "Top",
+   "offset": {
+    "expression": "#plateThickness",
+    "value": 3.0
+   },
+   "oppositeDirection": false
+  },
+  {
+   "type": "plane",
+   "name": "Loft top plane",
+   "line": 39,
+   "base": "Plate top plane",
+   "offset": {
+    "expression": "#loftHeight",
+    "value": 25.0
+   },
+   "oppositeDirection": false
+  },
+  {
+   "type": "sketch",
+   "name": "Loft base sketch",
+   "line": 43,
+   "plane": "Plate top plane",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "square.bottom",
+     "kind": "line",
+     "start": [
+      5.0,
+      -20.0
+     ],
+     "end": [
+      45.0,
+      -20.0
+     ],
+     "construction": false,
+     "of": "square"
+    },
+    {
+     "id": "square.right",
+     "kind": "line",
+     "start": [
+      45.0,
+      -20.0
+     ],
+     "end": [
+      45.0,
+      20.0
+     ],
+     "construction": false,
+     "of": "square"
+    },
+    {
+     "id": "square.top",
+     "kind": "line",
+     "start": [
+      45.0,
+      20.0
+     ],
+     "end": [
+      5.0,
+      20.0
+     ],
+     "construction": false,
+     "of": "square"
+    },
+    {
+     "id": "square.left",
+     "kind": "line",
+     "start": [
+      5.0,
+      20.0
+     ],
+     "end": [
+      5.0,
+      -20.0
+     ],
+     "construction": false,
+     "of": "square"
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_square_bottom_start_square_left_end",
+     "type": "COINCIDENT",
+     "first": "square.bottom.start",
+     "second": "square.left.end"
+    },
+    {
+     "id": "co_square_bottom_end_square_right_start",
+     "type": "COINCIDENT",
+     "first": "square.bottom.end",
+     "second": "square.right.start"
+    },
+    {
+     "id": "co_square_right_end_square_top_start",
+     "type": "COINCIDENT",
+     "first": "square.right.end",
+     "second": "square.top.start"
+    },
+    {
+     "id": "co_square_top_end_square_left_start",
+     "type": "COINCIDENT",
+     "first": "square.top.end",
+     "second": "square.left.start"
+    },
+    {
+     "id": "h_square_bottom",
+     "type": "HORIZONTAL",
+     "first": "square.bottom"
+    },
+    {
+     "id": "h_square_top",
+     "type": "HORIZONTAL",
+     "first": "square.top"
+    },
+    {
+     "id": "v_square_right",
+     "type": "VERTICAL",
+     "first": "square.right"
+    },
+    {
+     "id": "v_square_left",
+     "type": "VERTICAL",
+     "first": "square.left"
+    },
+    {
+     "id": "dim4",
+     "type": "DISTANCE",
+     "first": "square.bottom.start",
+     "second": "square.bottom.end",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#plateLength / 4 + #loftSquare / 2 - (#plateLength / 4 - (#loftSquare / 2))",
+      "value": 40.0
+     }
+    },
+    {
+     "id": "dim5",
+     "type": "DISTANCE",
+     "first": "square.right.start",
+     "second": "square.right.end",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#loftSquare / 2 - (-#loftSquare / 2)",
+      "value": 40.0
+     }
+    },
+    {
+     "id": "pos6x",
+     "type": "DISTANCE",
+     "first": "square.bottom.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#plateLength / 4 - (#loftSquare / 2)",
+      "value": 5.0
+     }
+    },
+    {
+     "id": "pos6y",
+     "type": "DISTANCE",
+     "first": "square.bottom.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#loftSquare / 2)",
+      "value": 20.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "sketch",
+   "name": "Loft top sketch",
+   "line": 49,
+   "plane": "Loft top plane",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "circle",
+     "kind": "circle",
+     "center": [
+      25.0,
+      0.0
+     ],
+     "radius": 15.0,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "circle",
+     "value": {
+      "expression": "2 * (#loftCircleDiameter / 2)",
+      "value": 30.0
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "circle.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "#plateLength / 4",
+      "value": 25.0
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "HORIZONTAL",
+     "first": "circle.center",
+     "second": "origin"
+    }
+   ]
+  },
+  {
+   "type": "loft",
+   "name": "Transition loft",
+   "line": 55,
+   "profiles": [
+    {
+     "sketch": "Loft base sketch",
+     "regions": {
+      "kind": "all"
+     }
+    },
+    {
+     "sketch": "Loft top sketch",
+     "regions": {
+      "kind": "all"
+     }
+    }
+   ],
+   "operation": "ADD",
+   "scope": [
+    "Base plate"
+   ]
+  },
+  {
+   "type": "sketch",
+   "name": "Vent slot sketch",
+   "line": 69,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "left",
+     "kind": "line",
+     "start": [
+      -47.0,
+      18.0
+     ],
+     "end": [
+      -47.0,
+      -18.0
+     ],
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "bottomEnd",
+     "kind": "arc",
+     "start": [
+      -47.0,
+      -18.0
+     ],
+     "mid": [
+      -45.0,
+      -20.0
+     ],
+     "end": [
+      -43.0,
+      -18.0
+     ],
+     "center": [
+      -45.0,
+      -18.0
+     ],
+     "radius": 2.0,
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "right",
+     "kind": "line",
+     "start": [
+      -43.0,
+      -18.0
+     ],
+     "end": [
+      -43.0,
+      18.0
+     ],
+     "construction": false,
+     "of": null
+    },
+    {
+     "id": "topEnd",
+     "kind": "arc",
+     "start": [
+      -43.0,
+      18.0
+     ],
+     "mid": [
+      -45.0,
+      20.0
+     ],
+     "end": [
+      -47.0,
+      18.0
+     ],
+     "center": [
+      -45.0,
+      18.0
+     ],
+     "radius": 2.0,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "co_left_start_topEnd_end",
+     "type": "COINCIDENT",
+     "first": "left.start",
+     "second": "topEnd.end"
+    },
+    {
+     "id": "co_left_end_bottomEnd_start",
+     "type": "COINCIDENT",
+     "first": "left.end",
+     "second": "bottomEnd.start"
+    },
+    {
+     "id": "co_bottomEnd_end_right_start",
+     "type": "COINCIDENT",
+     "first": "bottomEnd.end",
+     "second": "right.start"
+    },
+    {
+     "id": "co_right_end_topEnd_start",
+     "type": "COINCIDENT",
+     "first": "right.end",
+     "second": "topEnd.start"
+    },
+    {
+     "id": "vtx_left_start_x",
+     "type": "DISTANCE",
+     "first": "left.start",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#plateLength / 4 - ((#slotPitch * (#slotCount - 1)) / 2) - (#slotWidth / 2))",
+      "value": 47.0
+     }
+    },
+    {
+     "id": "vtx_left_start_y",
+     "type": "DISTANCE",
+     "first": "left.start",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#slotLength / 2 - (#slotWidth / 2)",
+      "value": 18.0
+     }
+    },
+    {
+     "id": "vtx_left_end_x",
+     "type": "DISTANCE",
+     "first": "left.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#plateLength / 4 - ((#slotPitch * (#slotCount - 1)) / 2) - (#slotWidth / 2))",
+      "value": 47.0
+     }
+    },
+    {
+     "id": "vtx_left_end_y",
+     "type": "DISTANCE",
+     "first": "left.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#slotLength / 2 - (#slotWidth / 2)",
+      "value": 18.0
+     }
+    },
+    {
+     "id": "vtx_bottomEnd_end_x",
+     "type": "DISTANCE",
+     "first": "bottomEnd.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#plateLength / 4 - ((#slotPitch * (#slotCount - 1)) / 2) + #slotWidth / 2)",
+      "value": 43.0
+     }
+    },
+    {
+     "id": "vtx_bottomEnd_end_y",
+     "type": "DISTANCE",
+     "first": "bottomEnd.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#slotLength / 2 - (#slotWidth / 2)",
+      "value": 18.0
+     }
+    },
+    {
+     "id": "vtx_right_end_x",
+     "type": "DISTANCE",
+     "first": "right.end",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#plateLength / 4 - ((#slotPitch * (#slotCount - 1)) / 2) + #slotWidth / 2)",
+      "value": 43.0
+     }
+    },
+    {
+     "id": "vtx_right_end_y",
+     "type": "DISTANCE",
+     "first": "right.end",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "#slotLength / 2 - (#slotWidth / 2)",
+      "value": 18.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Vent slot",
+   "line": 86,
+   "sketch": "Vent slot sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "THROUGH_ALL",
+   "depth": null,
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Base plate"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "linearPattern",
+   "name": "Vent slot pattern",
+   "line": 93,
+   "features": [
+    "Vent slot"
+   ],
+   "direction": {
+    "query": "qCreatedBy(makeId(\"Right\"), EntityType.FACE)",
+    "vector": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "distance": {
+    "expression": "#slotPitch",
+    "value": 8.0
+   },
+   "count": {
+    "expression": "#slotCount",
+    "value": 6.0
+   },
+   "oppositeDirection": false
+  },
+  {
+   "type": "sketch",
+   "name": "Mounting hole sketch",
+   "line": 101,
+   "plane": "Top",
+   "face": null,
+   "constraintsFrom": "fsgen",
+   "entities": [
+    {
+     "id": "hole",
+     "kind": "circle",
+     "center": [
+      -45.0,
+      -25.0
+     ],
+     "radius": 1.7,
+     "construction": false,
+     "of": null
+    }
+   ],
+   "constraints": [
+    {
+     "id": "dim0",
+     "type": "DIAMETER",
+     "first": "hole",
+     "value": {
+      "expression": "2 * (#holeDiameter / 2)",
+      "value": 3.4
+     }
+    },
+    {
+     "id": "pos1x",
+     "type": "DISTANCE",
+     "first": "hole.center",
+     "second": "origin",
+     "direction": "HORIZONTAL",
+     "value": {
+      "expression": "-(-#plateLength / 2 + #holeInset)",
+      "value": 45.0
+     }
+    },
+    {
+     "id": "pos1y",
+     "type": "DISTANCE",
+     "first": "hole.center",
+     "second": "origin",
+     "direction": "VERTICAL",
+     "value": {
+      "expression": "-(-#plateWidth / 2 + #holeInset)",
+      "value": 25.0
+     }
+    }
+   ]
+  },
+  {
+   "type": "extrude",
+   "name": "Mounting hole",
+   "line": 106,
+   "sketch": "Mounting hole sketch",
+   "regions": {
+    "kind": "all"
+   },
+   "operation": "REMOVE",
+   "endBound": "THROUGH_ALL",
+   "depth": null,
+   "oppositeDirection": false,
+   "symmetric": false,
+   "scope": [
+    "Base plate"
+   ],
+   "secondDirection": null
+  },
+  {
+   "type": "mirror",
+   "name": "Mirror holes X",
+   "line": 113,
+   "features": [
+    "Mounting hole"
+   ],
+   "plane": {
+    "query": "qCreatedBy(makeId(\"Right\"), EntityType.FACE)",
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "type": "mirror",
+   "name": "Mirror holes Y",
+   "line": 117,
+   "features": [
+    "Mounting hole",
+    "Mirror holes X"
+   ],
+   "plane": {
+    "query": "qCreatedBy(makeId(\"Front\"), EntityType.FACE)",
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  }
+ ],
+ "stoppedAt": null
+}

@@ -21,7 +21,8 @@ def volume(tr):
     return loc.metrics()["volume_mm3"]
 
 
-@pytest.mark.parametrize("case", ["plate", "l_bracket", "constrained_bracket", "flange", "fit/lidded_box", "enclosure", "face_sketches"])
+@pytest.mark.parametrize("case", ["plate", "l_bracket", "constrained_bracket", "flange", "fit/lidded_box", "enclosure", "face_sketches",
+                                  "generated/fan_adapter", "m12_bolt_nut"])
 def test_golden_trees_are_current(case):
     """tests/trees/*.json are what Shapetree's File > Open is tested against. Regenerate after a deliberate change
     with `fsgen studio tree examples/native/<case>.fs --out tests/trees/<case>.json`."""
@@ -198,3 +199,21 @@ def test_shell_and_face_sketches():
     assert top["origin"][:2] == [0.0, 0.0] and len(top["point"]) == 3 and "qCapEntity" in top["query"]
     # dimensioned from the projected origin, so the face sketch is driven by the variables like the others
     assert any(c.get("second") == "origin" for c in faces[0]["constraints"])
+
+
+def test_every_example_comes_out_whole():
+    for path in ALL:
+        t = to_tree(trace(path.read_text()), path.stem)
+        assert t["stoppedAt"] is None, (path.stem, t["stoppedAt"])
+
+
+def test_loft_helix_and_sweep():
+    t = json.loads((GOLDEN / "fan_adapter.json").read_text())
+    loft = next(f for f in t["features"] if f["type"] == "loft")
+    assert [p["regions"] for p in loft["profiles"]] == [{"kind": "all"}, {"kind": "all"}] and loft["scope"]
+    t = json.loads((GOLDEN / "m12_bolt_nut.json").read_text())
+    helix = next(f for f in t["features"] if f["type"] == "helix")
+    assert helix["axisType"] == "CIRCLE" and helix["reference"]["sketchEntity"]["entity"] == "helixCircle"
+    assert helix["world"]["clockwise"] and helix["world"]["pitch"] == helix["helicalPitch"]["value"]
+    sweep = next(f for f in t["features"] if f["type"] == "sweep")
+    assert sweep["path"]["feature"] == helix["name"] and sweep["operation"] == "ADD"

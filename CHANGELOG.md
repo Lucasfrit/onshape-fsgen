@@ -21,8 +21,7 @@
   written for Shapetree's File > Open, and back to a script. Every example round-trips to the same part; AI-written
   sketches come out fully constrained with fsgen's generated constraints. Revolves, fillets and chamfers carry
   their axis and edges as the script's query and as world points from the local build; offset planes, mirrors,
-  linear/circular feature patterns, shells and sketches on part faces are covered too (8 of the 11 examples come out
-  whole; loft, helix and sweep stop the other three). Format in `docs/REFERENCE.md`; golden
+  linear/circular feature patterns, shells and sketches on part faces are covered too lofts, helices and sweeps too: all 11 examples come out whole and rebuild the same part. Format in `docs/REFERENCE.md`; golden
   trees in `tests/trees/`.
 
 ### Fixed

@@ -7,7 +7,7 @@ script; the tests check that the round trip builds the same part.
 
 Covered: variables, sketches on Top/Front/Right, extrudes (BLIND / THROUGH_ALL, symmetric, second direction,
 scopes), revolves, fillets, equal-offset chamfers, offset planes (and sketches on them), and feature mirrors and
-linear/circular feature patterns, shells and sketches on part faces. Edges and axes are given both as the script's query and as
+linear/circular feature patterns, shells, sketches on part faces, lofts, helices and sweeps. Edges and axes are given both as the script's query and as
 world-space picks from the local build, so a program without Onshape's queries can find them. The first other
 feature stops the tree (`stoppedAt`); the features before it are still written.
 """
@@ -33,6 +33,10 @@ REVOLVE_KEYS = {"entities", "axis", "fullRevolve", "angle", "symmetric", "opposi
                 "defaultScope", "booleanScope", "bodyType"}
 FILLET_KEYS = {"entities", "radius", "tangentPropagation", "filletType"}
 CHAMFER_KEYS = {"entities", "width", "chamferType", "tangentPropagation"}
+LOFT_KEYS = {"bodyType", "operationType", "sheetProfilesArray", "defaultScope", "booleanScope"}
+SWEEP_KEYS = {"bodyType", "operationType", "profiles", "path", "defaultScope", "booleanScope"}
+HELIX_KEYS = {"axisType", "edge", "axis", "pathType", "revolutions", "helicalPitch", "height", "handedness",
+              "startAngle", "startRadius", "oppositeDirection", "startType", "endType"}
 SHELL_KEYS = {"entities", "thickness", "oppositeDirection"}
 PLANE_KEYS = {"entities", "cplaneType", "offset", "oppositeDirection"}
 PATTERN_KEYS = {"patternType", "instanceFunction", "mirrorPlane", "directionOne", "distance", "instanceCount",
@@ -188,6 +192,7 @@ def _local_picks(tr: TraceResult):
             self.axes: dict[str, dict] = {}
             self.frames: dict[str, dict] = {}  # mirror plane / pattern direction, world
             self.faces: dict[str, dict] = {}  # sketches on part faces: the face and fsgen's frame on it
+            self.helices: dict[str, dict] = {}  # the helix each Helix feature makes, world
 
         def _frame(self, rec):
             p, what = rec.params, f"{rec.feature_type} \"{rec.name}\""
@@ -242,6 +247,14 @@ def _local_picks(tr: TraceResult):
                     "point": _face_point(faces[0]) if faces else None, "origin": _mm(origin),
                     "normal": [round(float(c), 12) + 0.0 for c in pl.normal],
                     "x": [round(float(c), 12) + 0.0 for c in x], "y": [round(float(c), 12) + 0.0 for c in y]}
+
+        def f_helix(self, rec):
+            h = self.helix_def(rec)
+            self.helices[rec.name] = {"origin": _mm(h["origin"]),
+                                      "direction": [round(float(c), 12) + 0.0 for c in h["direction"]],
+                                      "start": _mm(h["start"]), "turns": round(float(h["turns"]), 12) + 0.0,
+                                      "pitch": round(float(h["pitch"]) * 1000, 9) + 0.0, "clockwise": h["clockwise"]}
+            super().f_helix(rec)
 
         def f_fillet(self, rec):
             self._record(rec)
@@ -421,6 +434,65 @@ class TreeWriter:
                 "width": self.quantity(expr_of(p.get("width", Q(0.005, (1, 0)))), "LENGTH"),
                 "tangentPropagation": bool(p.get("tangentPropagation", True))}
 
+    def _solid(self, rec, keys):
+        p = rec.params
+        extra = set(p) - keys
+        if extra:
+            raise _Stop(f"{rec.feature_type} options {sorted(extra)} are not covered yet")
+        if isinstance(p.get("bodyType"), EnumVal) and p["bodyType"].name != "SOLID":
+            raise _Stop(f"{rec.feature_type} body type {p['bodyType'].name} is not covered yet")
+        op = p["operationType"].name if isinstance(p.get("operationType"), EnumVal) else "NEW"
+        return op, self._scope_of(p, op)
+
+    def loft(self, rec: FeatureRec) -> dict:
+        op, scope = self._solid(rec, LOFT_KEYS)
+        profiles = []
+        for item in rec.params.get("sheetProfilesArray") or []:
+            if set(item) - {"sheetProfileEntities"}:
+                raise _Stop(f"loft profile options {sorted(set(item) - {'sheetProfileEntities'})} are not covered yet")
+            sketch, regions = _regions(item["sheetProfileEntities"], self.sketches)
+            profiles.append({"sketch": sketch, "regions": regions})
+        return {"type": "loft", "name": rec.name, "line": rec.line, "profiles": profiles, "operation": op,
+                "scope": scope}
+
+    def sweep(self, rec: FeatureRec) -> dict:
+        op, scope = self._solid(rec, SWEEP_KEYS)
+        sketch, regions = _regions(rec.params["profiles"], self.sketches)
+        path = rec.params["path"]
+        m = re.fullmatch(r"qCreatedBy\((.+?), EntityType\.EDGE\)", path.text)
+        feature = _ref_name(m.group(1)) if m else None
+        return {"type": "sweep", "name": rec.name, "line": rec.line, "sketch": sketch, "regions": regions,
+                "path": {"query": script_query(path), "feature": feature if feature in self.features else None},
+                "operation": op, "scope": scope}
+
+    def helix(self, rec: FeatureRec) -> dict:
+        p = rec.params
+        extra = set(p) - HELIX_KEYS
+        if extra:
+            raise _Stop(f"helix options {sorted(extra)} are not covered yet")
+        world = (self.local.helices if self.local else {}).get(rec.name)
+        if world is None:
+            raise _Stop("the helix could not be built locally")
+        name = lambda k, d: p[k].name if isinstance(p.get(k), EnumVal) else d
+        axis_type = name("axisType", "SURFACE")
+        out = {"type": "helix", "name": rec.name, "line": rec.line, "axisType": axis_type,
+               "pathType": name("pathType", "TURNS"), "handedness": name("handedness", "CW"),
+               "oppositeDirection": bool(p.get("oppositeDirection", False)), "world": world}
+        ref = p.get("edge") if axis_type == "CIRCLE" else p.get("axis")
+        out["reference"] = {"query": script_query(ref), "sketchEntity": None} if ref is not None else None
+        if ref is not None:
+            m = re.fullmatch(r'sketchEntityQuery\((.+?), EntityType\.EDGE, "(.+?)"\)', ref.text)
+            if m and _ref_name(m.group(1)) in self.sketches:
+                out["reference"]["sketchEntity"] = {"sketch": _ref_name(m.group(1)), "entity": m.group(2)}
+        for key, kind in (("revolutions", "NUMBER"), ("helicalPitch", "LENGTH"), ("height", "LENGTH"),
+                          ("startAngle", "ANGLE"), ("startRadius", "LENGTH")):
+            if key in p:
+                out[key] = self.quantity(expr_of(p[key]), kind)
+        for key in ("startType", "endType"):
+            if key in p:
+                out[key] = name(key, None)
+        return out
+
     def shell(self, rec: FeatureRec) -> dict:
         p = rec.params
         extra = set(p) - SHELL_KEYS
@@ -494,7 +566,7 @@ class TreeWriter:
             try:
                 if rec.feature_type == "newSketch":
                     f = self.sketch(rec)
-                elif rec.feature_type in ("extrude", "revolve", "fillet", "chamfer", "shell"):
+                elif rec.feature_type in ("extrude", "revolve", "fillet", "chamfer", "shell", "loft", "sweep", "helix"):
                     f = getattr(self, rec.feature_type)(rec)
                 elif rec.feature_type == "cPlane":
                     f = self.plane(rec)
@@ -507,7 +579,7 @@ class TreeWriter:
                 break
             tree["features"].append(f)
             self.features.add(rec.name)
-            if f["type"] in ("extrude", "revolve", "mirror", "linearPattern", "circularPattern"):
+            if f["type"] in ("extrude", "revolve", "loft", "sweep", "mirror", "linearPattern", "circularPattern"):
                 self.patternable.add(rec.name)
         return tree
 
@@ -632,6 +704,30 @@ def from_tree(tree: dict) -> str:
                     m.append(f'"secondDirectionDepth" : {fs_expr(s2["depth"]["expression"])}')
             m += _scope_fs(f)
             out.append(f'    extrude(context, id + {name}, {{ {", ".join(m)} }});')
+        elif f["type"] == "loft":
+            items = ", ".join(f'{{ "sheetProfileEntities" : {_regions_fs(pr)} }}' for pr in f["profiles"])
+            m = [f'"operationType" : NewBodyOperationType.{f["operation"]}', f'"sheetProfilesArray" : [{items}]']
+            m += _scope_fs(f)
+            out.append(f'    loft(context, id + {name}, {{ {", ".join(m)} }});')
+        elif f["type"] == "sweep":
+            m = [f'"profiles" : {_regions_fs(f)}', f'"path" : {_query_fs(f["path"]["query"])}',
+                 f'"operationType" : NewBodyOperationType.{f["operation"]}']
+            m += _scope_fs(f)
+            out.append(f'    sweep(context, id + {name}, {{ {", ".join(m)} }});')
+        elif f["type"] == "helix":
+            m = [f'"axisType" : AxisType.{f["axisType"]}']
+            if f.get("reference"):
+                m.append(f'"{"edge" if f["axisType"] == "CIRCLE" else "axis"}" : {_query_fs(f["reference"]["query"])}')
+            m += [f'"pathType" : PathType.{f["pathType"]}', f'"handedness" : Direction.{f["handedness"]}']
+            for key in ("revolutions", "helicalPitch", "height", "startAngle", "startRadius"):
+                if f.get(key):
+                    m.append(f'"{key}" : {fs_expr(f[key]["expression"])}')
+            for key, enum in (("startType", "StartType"), ("endType", "EndType")):
+                if f.get(key):
+                    m.append(f'"{key}" : {enum}.{f[key]}')
+            if f.get("oppositeDirection"):
+                m.append('"oppositeDirection" : true')
+            out.append(f'    helix(context, id + {name}, {{ {", ".join(m)} }});')
         elif f["type"] == "shell":
             m = [f'"entities" : {_query_fs(f["faces"]["query"])}', f'"thickness" : {fs_expr(f["thickness"]["expression"])}']
             if f.get("oppositeDirection"):

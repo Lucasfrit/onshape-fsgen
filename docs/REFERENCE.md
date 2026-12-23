@@ -156,8 +156,9 @@ a script. `tests/test_tree.py` checks that script → tree → script builds the
 `tests/trees/` holds golden trees.
 
 Covered: variables, offset planes, sketches on Top/Front/Right and on offset planes, extrudes (BLIND / THROUGH_ALL,
-symmetric, second direction, scope), revolves, fillets, equal-offset chamfers, shells, sketches on part faces, and
-feature mirrors and linear / circular feature patterns. At the first other feature the tree stops (`stoppedAt`: name, type, script line, reason); the features before it are
+symmetric, second direction, scope), revolves, lofts, helices, sweeps, fillets, equal-offset chamfers, shells,
+sketches on part faces, and feature mirrors and linear / circular feature patterns: every example in
+`examples/native/` comes out whole. At the first other feature the tree stops (`stoppedAt`: name, type, script line, reason); the features before it are
 in the file.
 
 ```json
@@ -208,6 +209,14 @@ in the file.
   one `{point, curve}` per edge with a world point (mm) in the middle of the edge on the part as it is just before
   the feature, from fsgen's local build, and the curve type (`line`, `circle`, `arc`, …). `radius` / `width`
   `{expression, value}`; `tangentPropagation`. Chamfers: equal offsets only.
+- Loft: `profiles` = `[{sketch, regions}, …]` in order, `operation`, `scope` (solid lofts without guides or end
+  conditions).
+- Helix: `axisType` (CIRCLE: around a sketch circle; AXIS), `reference` `{query, sketchEntity: {sketch, entity}}`
+  (the circle or axis), `pathType` (TURNS, PITCH, TURNS_PITCH), `revolutions` / `helicalPitch` / `height` as given,
+  `handedness` CW/CCW, optional `startAngle`, `startRadius`, `startType`, `endType`, `oppositeDirection`; `world` is
+  the helix it makes: `{origin, direction, start (point, mm), turns, pitch (mm), clockwise}`.
+- Sweep: `sketch` + `regions` (the profile), `path` `{query, feature}` (`feature`: the helix or other feature whose
+  edges are the path), `operation`, `scope` (solid sweeps without profile control, twist or scale).
 - Mirror / linearPattern / circularPattern (feature patterns, geometry re-applied): `features` = names of earlier
   extrudes, revolves or patterns to repeat. Mirror: `plane` `{query, origin mm, normal}`. Linear: `direction`
   `{query, vector}`, `distance`, `count` (instances including the original), `oppositeDirection`. Circular: `axis`
