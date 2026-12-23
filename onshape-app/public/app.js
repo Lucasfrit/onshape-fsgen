@@ -207,6 +207,7 @@ function showBundle(text, source) {
     summary.append(el("p", { class: "muted" }, `The variables go into a new Variable Studio, "${parsed.variableStudio.name}".`));
   }
   summary.hidden = !summary.childNodes.length;
+  $("sample-hint").hidden = true;
   for (const w of v.warnings) messages.append(el("li", { class: "warn" }, w));
   bundle = parsed;
   showFeatureList();
@@ -227,6 +228,17 @@ $("file").addEventListener("change", (ev) => {
   readFile(ev.target.files[0]);
   ev.target.value = ""; // choosing the same file again reads it again
 });
+$("sample").addEventListener("click", async (ev) => {
+  ev.preventDefault();
+  try {
+    const r = await fetch("samples/mounting-plate.json", { cache: "no-store" });
+    if (!r.ok) throw new Error(String(r.status));
+    showBundle(await r.text(), "The sample part");
+  } catch {
+    $("messages").replaceChildren(el("li", { class: "err" }, "The sample part couldn't be loaded. Try again."));
+  }
+});
+
 const drop = $("drop");
 drop.addEventListener("dragover", (ev) => {
   ev.preventDefault();

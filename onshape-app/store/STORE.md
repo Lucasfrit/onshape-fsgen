@@ -127,4 +127,4 @@ Not requested: profile information (`OAuth2ReadPII`), delete, share, purchase, o
    extension at the https address. Until then the links above are placeholders.
 3. Take one screenshot inside Onshape with the panel and the new feature tree.
 4. Fill in the store form, sign the Developer Agreement (DocuSign), and give the reviewers access (team
-   visibility or a test document plus a sample part file, for example `test/bundles/plate.json`).
+   visibility or a test document). The panel has "Try a sample part", so reviewers need no fsgen or file of their own.
