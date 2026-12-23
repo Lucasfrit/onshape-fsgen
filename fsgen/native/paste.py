@@ -170,8 +170,13 @@ class PasteWriter:
         var = self.ids[rec.name] + "Sk"  # not "sk" + Name: a sketch named "Circle" would shadow skCircle()
         self.emit(f'var {var} = newSketchOnPlane(context, id + "{self.ids[rec.name]}", '
                   f'{{ "sketchPlane" : {self.plane_expr(pname)} }});')
+        if sk.constraints:
+            self.emit(f"// {len(sk.constraints)} sketch constraints from the script are not part of a custom feature "
+                      "(the geometry is as drawn); a push keeps them")
         for e in sk.entities:
             g = e.geom
+            if e.kind == "point":
+                continue
             ename = re.sub(r"\W", "_", e.name)
             constr = ', "construction" : true' if e.construction else ""
             if e.kind == "line":

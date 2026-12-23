@@ -154,6 +154,17 @@ def sketch_json(sk: SketchRec, ids: dict[str, str], with_dims: bool = True, fram
             for pid, t in ((f"{e.name}.start", g["t0"]), (f"{e.name}.end", g["t1"])):
                 points.append((pid, g["cx"] + g["r"] * math.cos(t), g["cy"] + g["r"] * math.sin(t)))
             points.append((f"{e.name}.center", g["cx"], g["cy"]))
+        elif e.kind == "point":
+            px, py = T(*g["p"].a)
+            ents.append({"btType": "BTMSketchPoint-158", "entityId": e.name, "isConstruction": e.construction,
+                         "isUserPoint": True, "x": px, "y": py})
+            points.append((e.name, *g["p"].a))
+    if sk.constraints:
+        cons, dropped = _script_constraints(sk, points, hv, aligned, with_dims)
+        return {"_driven": [], "_dropped": dropped, "btType": "BTMSketch-151", "featureType": "newSketch",
+                "name": sk.name, "parameters": [{"btType": "BTMParameterQueryList-148", "parameterId": "sketchPlane",
+                                                 "queries": [_q(sk.plane.resolve(ids))]}],
+                "entities": ents, "constraints": cons}
     cons = []
     # coincident points -> COINCIDENT chains
     groups: list[list] = []
@@ -274,6 +285,58 @@ def sketch_json(sk: SketchRec, ids: dict[str, str], with_dims: bool = True, fram
             "entities": ents, "constraints": cons}
 
 
+def _script_constraints(sk: SketchRec, points, hv, aligned: bool, with_dims: bool) -> tuple[list, list]:
+    """The constraints of a sketch that has skConstraint calls: the joints and sides inside each skRectangle /
+    skPolyline / skRegularPolygon (what those calls draw), then the script's own constraints. No coincidences or
+    dimensions are generated. `with_dims` False (the fallback after a failed regeneration) keeps only the former.
+    Returns (constraints, ids of script constraints left out because the face frame is at an odd angle)."""
+    from .constraints import DIMENSIONS, ORIGIN, point_id
+
+    parent = {e.name: e.parent for e in sk.entities if e.parent}
+    cons, dropped = [], []
+    by_parent: dict[str, list] = {}
+    for pid, x, y in points:
+        owner = parent.get(pid.rsplit(".", 1)[0])
+        if owner:
+            by_parent.setdefault(owner, []).append((pid, x, y))
+    for owner, pts in by_parent.items():
+        groups: list[list] = []
+        for p in pts:
+            for gr in groups:
+                if math.hypot(gr[0][1] - p[1], gr[0][2] - p[2]) < 1e-9:
+                    gr.append(p)
+                    break
+            else:
+                groups.append([p])
+        for gr in groups:
+            for a, b in zip(gr, gr[1:]):
+                cons.append(_C(f"co_{a[0]}_{b[0]}", "COINCIDENT", _S("localFirst", a[0]), _S("localSecond", b[0])))
+    for d in sk.dims:
+        if d["type"] in ("HORIZONTAL", "VERTICAL") and d["entity"] in parent:
+            cons.append(_C(f"{d['type'][0].lower()}_{d['entity']}", hv(d["type"]), _S("localFirst", d["entity"])))
+    if not with_dims:
+        return cons, dropped
+    origin = {"btType": "BTMParameterQueryList-148", "parameterId": "externalSecond", "queries": [{
+        "btType": "BTMIndividualQuery-138", "queryString": ORIGIN_Q}]}
+    for c in sk.constraints:
+        if not aligned and (c.ctype in ("HORIZONTAL", "VERTICAL") or c.direction != "MINIMUM"):
+            dropped.append(c.cid)
+            continue
+        params = [_S("localFirst", point_id(sk, c.first))]
+        if c.second == ORIGIN:
+            params.append(origin)
+        elif c.second is not None:
+            params.append(_S("localSecond", point_id(sk, c.second)))
+        if c.ctype == "DISTANCE":
+            params.append({"btType": "BTMParameterEnum-145", "parameterId": "direction",
+                           "enumName": "DimensionDirection", "value": hv(c.direction)})
+        key = DIMENSIONS.get(c.ctype)
+        if key:
+            params.append({"btType": "BTMParameterQuantity-147", "parameterId": key, "expression": expr_of(c.value)})
+        cons.append(_C(c.cid, hv(c.ctype), *params))
+    return cons, dropped
+
+
 def feature_json(rec: FeatureRec, ids: dict[str, str], with_dims: bool = True, frame=None) -> dict:
     if rec.sketch is not None:
         return sketch_json(rec.sketch, ids, with_dims, frame)
@@ -299,6 +362,7 @@ def feature_hash(rec: FeatureRec) -> str:
     face = rec.sketch is not None and rec.sketch.origin_base is None
     j = feature_json(rec, _Placeholders(), frame=(np.eye(2), np.zeros(2)) if face else None)
     driven = set(j.pop("_driven", []))
+    j.pop("_dropped", None)
     for e in j.get("entities", []):
         if e["entityId"] in driven:
             for k in ("geometry", "startParam", "endParam"):
@@ -510,6 +574,10 @@ def push_trace(o: Onshape, st: StudioState, tr: TraceResult, log=print, diagnose
     def send(rec, fid=None, with_dims=True, i=0):
         body = feature_json(rec, ids, with_dims, sketch_frame_of(rec, i))
         body.pop("_driven", None)
+        dropped = body.pop("_dropped", None)
+        if dropped:
+            res.warnings.append(f"sketch \"{rec.name}\": its face is at an odd angle to the script's frame, so "
+                                f"horizontal/vertical constraints {', '.join(dropped)} were left out")
         if fid:
             r = o.post(f"{base}/featureid/{fid}", {"feature": {**body, "featureId": fid}})
         else:

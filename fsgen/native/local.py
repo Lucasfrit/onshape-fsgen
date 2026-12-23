@@ -204,6 +204,8 @@ class LocalBuilder:
         self.sketch_planes[rec.name] = pl
         for e in sk_rec.entities:
             g = e.geom
+            if e.kind == "point":  # free points bound no region
+                continue
             if e.kind == "line":
                 edges = [G.sketch_edge_line(pl, _arr(g["p0"]), _arr(g["p1"]))]
             elif e.kind == "circle":

@@ -167,6 +167,10 @@ def cmd_studio(args):
         return 1
     for f in tr.features:
         print(f"  {f.feature_type:16s} {f.name}")
+    from .native.constraints import describe
+    for f in tr.features:
+        if f.sketch is not None and f.sketch.constraints:
+            print("  " + describe(f.sketch))
     from .native import build as nb
     from .usage import estimate_push
     from .cloud import known_target

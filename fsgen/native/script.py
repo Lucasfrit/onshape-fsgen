@@ -124,10 +124,11 @@ def fs_text(v, refs: set) -> str:
 
 @dataclass
 class SketchEntity:
-    kind: str  # line | circle | arc
+    kind: str  # line | circle | arc | point
     name: str
     geom: dict  # numeric, sketch coords in meters
     construction: bool = False
+    parent: str | None = None  # the skRectangle/skPolyline/skRegularPolygon this segment belongs to
 
 
 @dataclass
@@ -142,6 +143,10 @@ class SketchRec:
     origin_base: str | None = None
     dims: list[dict] = field(default_factory=list)  # requested driving dimensions
     solved: bool = False
+    # constraints written in the script (skConstraint); when present, the push sends these instead of the
+    # generated ones (see constraints.py)
+    constraints: list = field(default_factory=list)
+    dof: int | None = None  # degrees of freedom left with those constraints (an estimate)
 
 
 @dataclass
@@ -240,6 +245,9 @@ class Tracer:
                 "qTangentConnectedFaces", "qConvexConnectedFaces", "qConcaveConnectedFaces", "qFaceOrEdgeBoundedFaces",
                 "sketchEntityQuery", "qSketchEntity"]:
             b[qname] = Builtin(qname, make_query_fn(qname))
+        from . import constraints as C
+        b["ConstraintType"] = EnumType("ConstraintType", C.CONSTRAINT_TYPES)
+        b["DimensionDirection"] = EnumType("DimensionDirection", C.DIMENSION_DIRECTIONS)
         for name in ("CapType", "SketchObject", "ConstructionObject"):
             b[name] = EnumType(name, {"CapType": ["START", "END", "EITHER"], "SketchObject": ["YES", "NO"],
                                       "ConstructionObject": ["YES", "NO"]}[name])
@@ -344,7 +352,7 @@ class Tracer:
             for i in range(4):
                 p, q_ = pts[i], pts[(i + 1) % 4]
                 sk.entities.append(SketchEntity("line", f"{ename}.{'bottom right top left'.split()[i]}",
-                                                {"p0": Vec.of(list(p)), "p1": Vec.of(list(q_))}, constr(m)))
+                                                {"p0": Vec.of(list(p)), "p1": Vec.of(list(q_))}, constr(m), ename))
             names = [f"{ename}.{s}" for s in ("bottom", "right", "top", "left")]
             sk.dims += [{"type": "HORIZONTAL", "entity": names[0]}, {"type": "HORIZONTAL", "entity": names[2]},
                         {"type": "VERTICAL", "entity": names[1]}, {"type": "VERTICAL", "entity": names[3]},
@@ -383,7 +391,8 @@ class Tracer:
                 raise FSError("skPolyline: \"points\" must be an array of at least 2 points")
             pts = [pt2(p, "skPolyline point") for p in pts]
             for i in range(len(pts) - 1):
-                sk.entities.append(SketchEntity("line", f"{ename}.{i}", {"p0": pts[i], "p1": pts[i + 1]}, constr(m)))
+                sk.entities.append(SketchEntity("line", f"{ename}.{i}", {"p0": pts[i], "p1": pts[i + 1]}, constr(m),
+                                                ename))
 
         @fn("skRegularPolygon")
         def _polygon(sk, ename, m):
@@ -397,14 +406,33 @@ class Tracer:
                 rot = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
                 pts.append(Vec(c + rot @ (v0 - c), (1, 0)))
             for i in range(n):
-                sk.entities.append(SketchEntity("line", f"{ename}.{i}", {"p0": pts[i], "p1": pts[(i + 1) % n]}, constr(m)))
+                sk.entities.append(SketchEntity("line", f"{ename}.{i}", {"p0": pts[i], "p1": pts[(i + 1) % n]},
+                                                constr(m), ename))
+
+        @fn("skPoint")
+        def _point(sk, ename, m):
+            sk = _sk(sk, ename, "skPoint")
+            if any(c.cid == ename for c in sk.constraints):
+                raise FSError(f"skPoint: id \"{ename}\" is already used by a constraint")
+            p = pt2(m.get("position") if isinstance(m, dict) else None, "skPoint position")
+            sk.entities.append(SketchEntity("point", ename, {"p": p}, constr(m)))
+
+        @fn("skConstraint")
+        def _constraint(sk, cid, m):
+            if not isinstance(sk, SketchRec):
+                raise FSError("skConstraint: first argument must be a sketch returned by newSketch")
+            if sk.solved:
+                raise FSError(f"skConstraint: sketch \"{sk.name}\" was already solved")
+            sk.constraints.append(C.parse(sk, cid, m, tr.current_line))
 
         @fn("skSolve")
         def _solve(sk):
             if not isinstance(sk, SketchRec):
                 raise FSError("skSolve expects a sketch")
-            if not sk.entities:
+            if not any(e.kind != "point" for e in sk.entities):
                 raise FSError(f"skSolve: sketch \"{sk.name}\" is empty")
+            if sk.constraints:
+                C.validate(sk)
             sk.solved = True
 
         # standard features
