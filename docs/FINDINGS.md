@@ -388,3 +388,12 @@ A Claude agent in another project built a part with fsgen and reported what got 
   ones only).
 - Dependency: build123d 0.15 changed `Compound()` and broke the fit check, viewer and recognition tests; pinned
   below 0.14, untested 0.14 included (everything passes on 0.13 with cadquery-ocp 8.0.1, Python 3.13).
+
+## First live insert of a feature bundle (2026-12-23)
+
+- Reported by the session that builds the Onshape app (PR #5), tested on the user's Education account through that
+  app (local worker, private App Store entry, free plan): `tests/bundles/plate.json` inserted as 7 features and a
+  Variable Studio with 5 variables in 11 requests, all OK. Volume 23244.385 mm³, the same as fsgen's local build.
+  So Onshape accepts the bundle bodies as `studio push` writes them, with `{{fid:NAME}}` tokens filled in by the app.
+- Not yet tried live: face-sketch bundles (the quarter-turn variants) and bundles with script constraints
+  (`skConstraint`). Whether those 11 requests counted against the annual allocation was not measured here.
