@@ -37,7 +37,7 @@ Items marked **(you)** need the publisher; `[brackets]` are left for the publish
 
 **Pricing:** Free.
 
-**Support:** `[support email]` and https://github.com/Lucasfrit/onshape-fsgen/issues (the help page,
+**Support:** lucas@wybrandt.dk and https://github.com/Lucasfrit/onshape-fsgen/issues (the help page,
 `/help.html`, links both).
 
 **EULA:** `/terms.html` on the deployed app (English).
@@ -65,8 +65,8 @@ Not requested: profile information (`OAuth2ReadPII`), delete, share, purchase, o
   doesn't cover the panel; move it left if it does]`
 - `3-done-light.png`, `4-done-dark.png`, `2-file-chosen-light.png`, `5-feature-fails-narrow-dark.png`,
   `8-access-removed-light.png`: the panel with test data (local test server, no Onshape account).
-- **(you)** At least one screenshot of the panel inside Onshape, next to the new feature tree. This one can only
-  be taken in Onshape.
+- `9-in-onshape.png` and `fsgen-onshape-demo.mp4` (48 s): the panel inside Onshape (dark theme), adding the
+  sample plate, then clicking through the editable features. The user's name is blurred.
 
 ## Testing guidelines, point by point
 
@@ -80,10 +80,10 @@ Not requested: profile information (`OAuth2ReadPII`), delete, share, purchase, o
 | Sign-in URL | not needed (Integrated Cloud) |
 | Pricing accurate | Free; no trial, no paid plans |
 | All content in English | yes |
-| Support link or email that leads to real help | GitHub issues works today; add an email **(you)** |
-| English EULA | `terms.html`; fill in publisher name, country, date **(you)** |
+| Support link or email that leads to real help | lucas@wybrandt.dk and GitHub issues |
+| English EULA | `terms.html` (publisher Lucas Frithiof Wybrandt, Danish law) |
 | Hero image | draft; size to check **(you)** |
-| Screenshots, one with Onshape | panel ones done; one inside Onshape **(you)** |
+| Screenshots, one with Onshape | done, plus a 48 s video |
 | Data read/stored, handling, AI use disclosed | drafted above and in `privacy.html` |
 
 ### OAuth and behaviour (Addendum B)
@@ -121,14 +121,14 @@ Not requested: profile information (`OAuth2ReadPII`), delete, share, purchase, o
 | No personal data in logs | the worker logs nothing; Cloudflare request logs are off (`wrangler.toml`) |
 | SSL everywhere | yes once deployed on https (Cloudflare Workers) |
 | High-quality feature graphic, not an ad | hero draft |
-| Fix reproducible bugs | needs a support address you answer **(you)** |
+| Fix reproducible bugs | support at lucas@wybrandt.dk |
 
 ## What only the publisher can do
 
-1. Choose the publisher name, a support email, the country for the EULA, and dates (in `terms.html`,
-   `privacy.html`, `help.html`, this file).
+1. ~~Publisher name, support email, country and dates~~: done (Lucas Frithiof Wybrandt, lucas@wybrandt.dk,
+   Denmark, 23 December 2026).
 2. Deploy the worker (`npm run deploy`, secrets with `wrangler secret put`) and point the OAuth app and the
    extension at the https address. Until then the links above are placeholders.
-3. Take one screenshot inside Onshape with the panel and the new feature tree.
+3. ~~Screenshot and video inside Onshape~~: done (`9-in-onshape.png`, `fsgen-onshape-demo.mp4`).
 4. Fill in the store form, sign the Developer Agreement (DocuSign), and give the reviewers access (team
    visibility or a test document). The panel has "Try a sample part", so reviewers need no fsgen or file of their own.

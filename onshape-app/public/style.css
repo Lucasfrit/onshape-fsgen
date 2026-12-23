@@ -100,4 +100,3 @@ footer a { color: var(--muted); }
 .doc h2 { font-size: 15px; margin: 18px 0 6px; }
 .doc p, .doc ul, .doc ol { margin: 0 0 8px; }
 .doc li { margin: 2px 0; }
-.todo { background: #fff3bf; color: #5c4400; padding: 0 3px; border-radius: 2px; }
