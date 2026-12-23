@@ -22,6 +22,10 @@ Items marked **(you)** need the publisher; `[brackets]` are left for the publish
 > extrudes, revolves, fillets, chamfers, patterns and mirrors. Every feature can be edited afterwards, and sizes
 > that came from the script's variables stay linked to a new Variable Studio, so you can change them later.
 >
+> Where the part file comes from: in fsgen you describe a part as a short script, written by hand or by an AI
+> assistant from a plain description. fsgen builds and checks it on your computer, then
+> `fsgen studio bundle` writes the part file. No file at hand? "Try a sample part" adds a small mounting plate.
+>
 > How it works: open a Part Studio, open the app from the right side panel, sign in with Onshape, choose the
 > part file that fsgen wrote, and press Add features. The panel ticks off each feature as it is added and, at
 > the end, checks that the volume in Onshape matches the file.

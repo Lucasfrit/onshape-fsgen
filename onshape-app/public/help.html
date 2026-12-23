@@ -18,10 +18,23 @@
     fillets, patterns and so on. You can edit every feature afterwards, and sizes that came from variables stay
     linked to a Variable Studio.</p>
 
+  <h2>Where the part file comes from</h2>
+  <p>A part file is made on your own computer with fsgen, in three steps:</p>
+  <ol>
+    <li><b>Describe the part as a script.</b> The script is a short text file (<code>part.fs</code>) with the
+      part's sketches, features and variables. You can write it yourself, or ask an AI assistant to write it from
+      a description such as "a 60 × 40 × 5 mm mounting plate with four 4.5 mm holes and 3 mm corner fillets"
+      (<code>fsgen generate "…"</code>, or a coding assistant in the fsgen folder).</li>
+    <li><b>Check it.</b> fsgen builds the part on your computer and checks it, without Onshape. Fix the script
+      until it looks right.</li>
+    <li><b>Make the part file:</b> <code>fsgen studio bundle part.fs</code> writes a <code>.json</code> file.
+      That is the file you choose in the panel.</li>
+  </ol>
+  <p>The AI, if you use one, only writes the script on your computer. This app never sends anything to an AI.
+    No file at hand? The panel's <b>Try a sample part</b> adds a small mounting plate.</p>
+
   <h2>How to use it</h2>
   <ol>
-    <li>In fsgen, make the part file: <code>fsgen studio bundle part.fs</code>. It writes a <code>.json</code>
-      file.</li>
     <li>In Onshape, open a Part Studio and open the app from the right side panel.</li>
     <li>Sign in with Onshape (the first time, Onshape asks you to allow the app).</li>
     <li>Choose or drop the part file. The panel shows the part's name and what it contains.</li>
