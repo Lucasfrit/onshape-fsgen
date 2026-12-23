@@ -21,7 +21,7 @@ def volume(tr):
     return loc.metrics()["volume_mm3"]
 
 
-@pytest.mark.parametrize("case", ["plate", "l_bracket", "constrained_bracket"])
+@pytest.mark.parametrize("case", ["plate", "l_bracket", "constrained_bracket", "flange"])
 def test_golden_trees_are_current(case):
     """tests/trees/*.json are what Shapetree's File > Open is tested against. Regenerate after a deliberate change
     with `fsgen studio tree examples/native/<case>.fs --out tests/trees/<case>.json`."""
@@ -113,3 +113,43 @@ def test_expressions_and_errors():
         from_tree({"format": "other"})
     with pytest.raises(TreeError, match="Variable Studio"):
         to_tree(trace((EXAMPLES / "plate.fs").read_text(), "tree"), "x")
+
+
+def test_fillets_carry_their_query_and_edge_picks():
+    t = json.loads((GOLDEN / "l_bracket.json").read_text())
+    assert t["stoppedAt"] is None
+    fillet = next(f for f in t["features"] if f["type"] == "fillet")
+    assert fillet["edges"]["query"].startswith("q") and 'id + "' in fillet["edges"]["query"]
+    assert fillet["edges"]["picks"] and all(len(p["point"]) == 3 and p["curve"] for p in fillet["edges"]["picks"])
+    assert fillet["radius"]["value"] > 0
+
+
+def test_revolve_axis_is_a_sketch_line_and_a_world_line():
+    t = json.loads((GOLDEN / "flange.json").read_text())
+    rev = next(f for f in t["features"] if f["type"] == "revolve")
+    assert rev["axis"]["sketchLine"] == {"sketch": "Profile sketch", "entity": "axis"}
+    assert rev["axis"]["line"] == {"origin": [0.0, 0.0, 0.0], "direction": [0.0, 0.0, 1.0]}
+    assert rev["full"] and rev["angle"] is None
+    assert t["stoppedAt"]["type"] == "circularPattern"
+
+
+def test_chamfer_and_partial_revolve_round_trip():
+    hdr = 'FeatureScript 3083;\nimport(path : "onshape/std/common.fs", version : "3083.0");\n'
+    src = hdr + """export function build(context is Context, id is Id) {
+        variable(context, "w", 2 * millimeter);
+        var sk = newSketch(context, id + "S", { "sketchPlane" : qCreatedBy(makeId("Front"), EntityType.FACE) });
+        skRectangle(sk, "r", { "firstCorner" : vector(10, 0) * millimeter, "secondCorner" : vector(20, 10) * millimeter });
+        skLineSegment(sk, "axis", { "start" : vector(0, 0) * millimeter, "end" : vector(0, 10) * millimeter, "construction" : true });
+        skSolve(sk);
+        revolve(context, id + "R", { "entities" : qSketchRegion(id + "S"), "axis" : sketchEntityQuery(id + "S", EntityType.EDGE, "axis"),
+                "fullRevolve" : false, "angle" : 90 * degree });
+        chamfer(context, id + "C", { "entities" : qCreatedBy(id + "R", EntityType.EDGE), "chamferType" : ChamferType.EQUAL_OFFSETS, "width" : #w / 4 });
+    }"""
+    tr = trace(src)
+    assert tr.ok, tr.error
+    t = to_tree(tr, "x")
+    assert t["stoppedAt"] is None
+    rev, ch = t["features"][1:]
+    assert rev["angle"] == {"expression": "90 deg", "value": 90.0} and not rev["full"]
+    assert ch["type"] == "chamfer" and ch["width"]["value"] == 0.5 and len(ch["edges"]["picks"]) >= 8
+    assert volume(trace(from_tree(t))) == pytest.approx(volume(tr))

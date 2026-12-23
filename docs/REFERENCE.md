@@ -155,8 +155,8 @@ writes for fsgen opens in Shapetree. `fsgen studio from-tree file.json [--out pa
 a script. `tests/test_tree.py` checks that script → tree → script builds the same part for every example, and
 `tests/trees/` holds golden trees.
 
-Covered: variables, sketches on Top/Front/Right, extrudes (BLIND / THROUGH_ALL, symmetric, second direction, scope).
-At the first other feature the tree stops (`stoppedAt`: name, type, script line, reason); the features before it are
+Covered: variables, sketches on Top/Front/Right, extrudes (BLIND / THROUGH_ALL, symmetric, second direction, scope),
+revolves, fillets and equal-offset chamfers. At the first other feature the tree stops (`stoppedAt`: name, type, script line, reason); the features before it are
 in the file.
 
 ```json
@@ -191,6 +191,13 @@ in the file.
   `{"kind": "points", "points": [[x, y, z] mm …]}` (the regions containing those world points). `scope`: null (all
   bodies) or the names of the features whose bodies an ADD/REMOVE/INTERSECT acts on. `depth` is null for
   THROUGH_ALL; `secondDirection`: null or `{endBound, depth}`.
+- Revolve: `sketch`, `regions` as for extrudes, `axis` = `{query, line: {origin mm, direction}, sketchLine}` where
+  `sketchLine` is `{sketch, entity}` when the axis is a line of a sketch in the tree (usually a construction line),
+  `full` (true: 360°) or `angle` `{expression, value}`, `symmetric`, `oppositeDirection`, `operation`, `scope`.
+- Fillet / chamfer: `edges` = `{query, picks}`: `query` is the script's query (feature ids as `id + "Name"`), `picks`
+  one `{point, curve}` per edge with a world point (mm) in the middle of the edge on the part as it is just before
+  the feature, from fsgen's local build, and the curve type (`line`, `circle`, `arc`, …). `radius` / `width`
+  `{expression, value}`; `tangentPropagation`. Chamfers: equal offsets only.
 - The geometry is where the constraints put it. A program with a sketch solver may change a variable and re-solve;
   `from-tree` writes the geometry as given, so the checks there need values that match it.
 

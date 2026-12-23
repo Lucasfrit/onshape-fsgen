@@ -6,7 +6,9 @@ such as Shapetree can open a tree an AI wrote for fsgen as editable features. `f
 script; the tests check that the round trip builds the same part.
 
 Covered: variables, sketches on Top/Front/Right, extrudes (BLIND / THROUGH_ALL, symmetric, second direction,
-scopes). The first other feature stops the tree (`stoppedAt`); the features before it are still written.
+scopes), revolves, fillets and equal-offset chamfers. Edges and axes are given both as the script's query and as
+world-space picks from the local build, so a program without Onshape's queries can find them. The first other
+feature stops the tree (`stoppedAt`); the features before it are still written.
 """
 from __future__ import annotations
 
@@ -24,6 +26,10 @@ from .script import DEFAULT_PLANES, FeatureRec, QText, TraceResult
 FORMAT = "fsgen-tree/1"
 UNIT_SI = {"mm": 1e-3, "cm": 1e-2, "m": 1.0, "in": 0.0254, "deg": math.pi / 180}
 FS_UNITS = {"mm": "millimeter", "cm": "centimeter", "m": "meter", "in": "inch", "deg": "degree"}
+REVOLVE_KEYS = {"entities", "axis", "fullRevolve", "angle", "symmetric", "oppositeDirection", "operationType",
+                "defaultScope", "booleanScope", "bodyType"}
+FILLET_KEYS = {"entities", "radius", "tangentPropagation", "filletType"}
+CHAMFER_KEYS = {"entities", "width", "chamferType", "tangentPropagation"}
 EXTRUDE_KEYS = {"entities", "operationType", "endBound", "depth", "oppositeDirection", "symmetric",
                 "hasSecondDirection", "secondDirectionBound", "secondDirectionDepth", "defaultScope", "booleanScope"}
 
@@ -137,9 +143,54 @@ def _scope(q: QText) -> list[str]:
     return names
 
 
+def script_query(q: QText) -> str:
+    """A traced query as script text (`makeId("@@Base@@")` -> `id + "Base"`)."""
+    return re.sub(r'makeId\("@@(.+?)@@"\)', lambda m: f"id + {json.dumps(m.group(1))}", q.text)
+
+
+def _local_picks(tr: TraceResult):
+    """Run the local build and record, per fillet/chamfer, a point on each edge it rounds (world mm, the middle of
+    the edge, on the part as it is just before the feature), and per revolve its axis line."""
+    from ..fslite import geom as G
+    from .local import LocalBuilder
+
+    class Recorder(LocalBuilder):
+        def __init__(self):
+            super().__init__()
+            self.picks: dict[str, list] = {}
+            self.axes: dict[str, dict] = {}
+
+        def _record(self, rec):
+            picks = []
+            for _, edges in self._edge_groups(rec.params.get("entities"), f"{rec.feature_type} \"{rec.name}\""):
+                for e in edges:
+                    c = G.BRepAdaptor_Curve(G.TopoDS.Edge(e))
+                    pt = c.Value((c.FirstParameter() + c.LastParameter()) / 2)
+                    picks.append({"point": _mm([pt.X(), pt.Y(), pt.Z()]), "curve": G.edge_geom(e).lower()})
+            self.picks[rec.name] = picks
+
+        def f_fillet(self, rec):
+            self._record(rec)
+            super().f_fillet(rec)
+
+        def f_chamfer(self, rec):
+            self._record(rec)
+            super().f_chamfer(rec)
+
+        def f_revolve(self, rec):
+            ax = self.axis_of(rec.params["axis"], f"revolve \"{rec.name}\" axis")
+            self.axes[rec.name] = {"origin": _mm(ax.origin), "direction": [round(float(c), 12) + 0.0 for c in ax.direction]}
+            super().f_revolve(rec)
+
+    r = Recorder()
+    r.build(tr)
+    return r
+
+
 class TreeWriter:
-    def __init__(self, tr: TraceResult):
+    def __init__(self, tr: TraceResult, local=None):
         self.tr = tr
+        self.local = local
         self.values: dict[str, float] = {}  # variable -> SI value
         self.sketches: set[str] = set()
         self.features: set[str] = set()
@@ -221,12 +272,68 @@ class TreeWriter:
                 raise _Stop(f"second direction bound {b2} is not covered yet")
             out["secondDirection"] = {"endBound": b2, "depth": self.quantity(
                 expr_of(p.get("secondDirectionDepth", Q(0.025, (1, 0)))), "LENGTH") if b2 == "BLIND" else None}
+        out["scope"] = self._scope_of(p, op)
+        return out
+
+    def _scope_of(self, p, op):
         if op != "NEW" and p.get("defaultScope") is False:
-            out["scope"] = _scope(p["booleanScope"]) if p.get("booleanScope") is not None else []
-            unknown = [n for n in out["scope"] if n not in self.features]
+            scope = _scope(p["booleanScope"]) if p.get("booleanScope") is not None else []
+            unknown = [n for n in scope if n not in self.features]
             if unknown:
                 raise _Stop(f"boolean scope names {unknown}, which are not earlier features")
-        return out
+            return scope
+        return None
+
+    def _edges(self, rec) -> dict:
+        picks = (self.local.picks if self.local else {}).get(rec.name)
+        if not picks:
+            raise _Stop("its edges could not be found in the local build")
+        return {"query": script_query(rec.params["entities"]), "picks": picks}
+
+    def revolve(self, rec: FeatureRec) -> dict:
+        p = rec.params
+        extra = set(p) - REVOLVE_KEYS
+        if extra:
+            raise _Stop(f"revolve options {sorted(extra)} are not covered yet")
+        if isinstance(p.get("bodyType"), EnumVal) and p["bodyType"].name != "SOLID":
+            raise _Stop(f"revolve body type {p['bodyType'].name} is not covered yet")
+        sketch, regions = _regions(p["entities"], self.sketches)
+        ax = (self.local.axes if self.local else {}).get(rec.name)
+        if ax is None:
+            raise _Stop("its axis could not be found in the local build")
+        axis = {"query": script_query(p["axis"]), "line": ax, "sketchLine": None}
+        m = re.fullmatch(r'sketchEntityQuery\((.+?), EntityType\.EDGE, "(.+?)"\)', p["axis"].text)
+        if m and _ref_name(m.group(1)) in self.sketches:
+            axis["sketchLine"] = {"sketch": _ref_name(m.group(1)), "entity": m.group(2)}
+        op = p["operationType"].name if isinstance(p.get("operationType"), EnumVal) else "NEW"
+        full = bool(p.get("fullRevolve", True))
+        return {"type": "revolve", "name": rec.name, "line": rec.line, "sketch": sketch, "regions": regions,
+                "axis": axis, "operation": op, "full": full,
+                "angle": None if full else self.quantity(expr_of(p.get("angle", Q(math.radians(30), (0, 1)))), "ANGLE"),
+                "symmetric": bool(p.get("symmetric", False)) and not full,
+                "oppositeDirection": bool(p.get("oppositeDirection", False)), "scope": self._scope_of(p, op)}
+
+    def fillet(self, rec: FeatureRec) -> dict:
+        p = rec.params
+        extra = set(p) - FILLET_KEYS
+        if extra:
+            raise _Stop(f"fillet options {sorted(extra)} are not covered yet")
+        if isinstance(p.get("filletType"), EnumVal) and p["filletType"].name != "EDGE":
+            raise _Stop(f"fillet type {p['filletType'].name} is not covered yet")
+        return {"type": "fillet", "name": rec.name, "line": rec.line, "edges": self._edges(rec),
+                "radius": self.quantity(expr_of(p.get("radius", Q(0.005, (1, 0)))), "LENGTH"),
+                "tangentPropagation": bool(p.get("tangentPropagation", True))}
+
+    def chamfer(self, rec: FeatureRec) -> dict:
+        p = rec.params
+        extra = set(p) - CHAMFER_KEYS
+        if extra:
+            raise _Stop(f"chamfer options {sorted(extra)} are not covered yet")
+        if isinstance(p.get("chamferType"), EnumVal) and p["chamferType"].name != "EQUAL_OFFSETS":
+            raise _Stop(f"chamfer type {p['chamferType'].name} is not covered yet (equal offsets only)")
+        return {"type": "chamfer", "name": rec.name, "line": rec.line, "edges": self._edges(rec),
+                "width": self.quantity(expr_of(p.get("width", Q(0.005, (1, 0)))), "LENGTH"),
+                "tangentPropagation": bool(p.get("tangentPropagation", True))}
 
     def write(self, name: str, script: str = "", fsgen_version: str = "unknown") -> dict:
         tree = {"format": FORMAT, "name": name, "fsgenVersion": fsgen_version, "script": script,
@@ -236,8 +343,8 @@ class TreeWriter:
             try:
                 if rec.feature_type == "newSketch":
                     f = self.sketch(rec)
-                elif rec.feature_type == "extrude":
-                    f = self.extrude(rec)
+                elif rec.feature_type in ("extrude", "revolve", "fillet", "chamfer"):
+                    f = getattr(self, rec.feature_type)(rec)
                 else:
                     raise _Stop(f"{rec.feature_type} is not covered yet")
             except _Stop as e:
@@ -254,7 +361,7 @@ def to_tree(tr: TraceResult, name: str, script: str = "") -> dict:
     if any(f.feature_type == "assignVariable" for f in tr.features):
         raise TreeError("trace the script with variables in a Variable Studio (variables_mode \"studio\")")
     from .bundle import _fsgen_version
-    return TreeWriter(tr).write(name, script, _fsgen_version())
+    return TreeWriter(tr, _local_picks(tr)).write(name, script, _fsgen_version())
 
 
 # ------------------------------------------------------------------ tree -> script
@@ -270,6 +377,31 @@ def _n(v: float) -> str:
 
 def _pt(p) -> str:
     return f"vector({_n(p[0])}, {_n(p[1])}) * millimeter"
+
+
+def _regions_fs(f) -> str:
+    sk = f'id + {json.dumps(f["sketch"])}'
+    r = f["regions"]
+    if r["kind"] == "all":
+        return f"qSketchRegion({sk})"
+    if r["kind"] == "outer":
+        return f"qSketchRegion({sk}, true)"
+    qs = [f"qContainsPoint(qSketchRegion({sk}), vector({', '.join(_n(c) for c in p)}) * millimeter)" for p in r["points"]]
+    return qs[0] if len(qs) == 1 else f"qUnion([{', '.join(qs)}])"
+
+
+def _scope_fs(f) -> list[str]:
+    if f.get("scope") is None:
+        return []
+    bodies = [f'qCreatedBy(id + {json.dumps(n)}, EntityType.BODY)' for n in f["scope"]]
+    scope = bodies[0] if len(bodies) == 1 else f"qUnion([{', '.join(bodies)}])"
+    return ['"defaultScope" : false', f'"booleanScope" : {scope}']
+
+
+def _query_fs(q: str) -> str:
+    """A tree's query text in a script; sketch entity ids lose their dots like the entities do."""
+    return re.sub(r'(sketchEntityQuery\(.+?, EntityType\.EDGE, )"(.+?)"\)',
+                  lambda m: m.group(1) + json.dumps(m.group(2).replace(".", "_")) + ")", q)
 
 
 def from_tree(tree: dict) -> str:
@@ -322,17 +454,7 @@ def from_tree(tree: dict) -> str:
                 out.append(f'    skConstraint({var}, {json.dumps(c["id"])}, {{ {", ".join(m)} }});')
             out.append(f"    skSolve({var});")
         elif f["type"] == "extrude":
-            sk = f'id + {json.dumps(f["sketch"])}'
-            r = f["regions"]
-            if r["kind"] == "all":
-                ents = f"qSketchRegion({sk})"
-            elif r["kind"] == "outer":
-                ents = f"qSketchRegion({sk}, true)"
-            else:
-                qs = [f"qContainsPoint(qSketchRegion({sk}), vector({', '.join(_n(c) for c in p)}) * millimeter)"
-                      for p in r["points"]]
-                ents = qs[0] if len(qs) == 1 else f"qUnion([{', '.join(qs)}])"
-            m = [f'"entities" : {ents}', f'"operationType" : NewBodyOperationType.{f["operation"]}',
+            m = [f'"entities" : {_regions_fs(f)}', f'"operationType" : NewBodyOperationType.{f["operation"]}',
                  f'"endBound" : BoundingType.{f["endBound"]}']
             if f.get("depth"):
                 m.append(f'"depth" : {fs_expr(f["depth"]["expression"])}')
@@ -345,11 +467,27 @@ def from_tree(tree: dict) -> str:
                 m += ['"hasSecondDirection" : true', f'"secondDirectionBound" : BoundingType.{s2["endBound"]}']
                 if s2.get("depth"):
                     m.append(f'"secondDirectionDepth" : {fs_expr(s2["depth"]["expression"])}')
-            if f.get("scope") is not None:
-                bodies = [f'qCreatedBy(id + {json.dumps(n)}, EntityType.BODY)' for n in f["scope"]]
-                scope = bodies[0] if len(bodies) == 1 else f"qUnion([{', '.join(bodies)}])"
-                m += ['"defaultScope" : false', f'"booleanScope" : {scope}']
+            m += _scope_fs(f)
             out.append(f'    extrude(context, id + {name}, {{ {", ".join(m)} }});')
+        elif f["type"] == "revolve":
+            m = [f'"entities" : {_regions_fs(f)}', f'"axis" : {_query_fs(f["axis"]["query"])}',
+                 f'"operationType" : NewBodyOperationType.{f["operation"]}', f'"fullRevolve" : {str(f["full"]).lower()}']
+            if not f["full"]:
+                m.append(f'"angle" : {fs_expr(f["angle"]["expression"])}')
+            if f.get("symmetric"):
+                m.append('"symmetric" : true')
+            if f.get("oppositeDirection"):
+                m.append('"oppositeDirection" : true')
+            m += _scope_fs(f)
+            out.append(f'    revolve(context, id + {name}, {{ {", ".join(m)} }});')
+        elif f["type"] in ("fillet", "chamfer"):
+            size = "radius" if f["type"] == "fillet" else "width"
+            m = [f'"entities" : {_query_fs(f["edges"]["query"])}', f'"{size}" : {fs_expr(f[size]["expression"])}']
+            if f["type"] == "chamfer":
+                m.append('"chamferType" : ChamferType.EQUAL_OFFSETS')
+            if not f.get("tangentPropagation", True):
+                m.append('"tangentPropagation" : false')
+            out.append(f'    {f["type"]}(context, id + {name}, {{ {", ".join(m)} }});')
         else:
             raise TreeError(f"feature {f['name']}: type {f['type']!r} is not covered")
     out.append("}")

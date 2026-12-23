@@ -438,12 +438,30 @@
     "Bracket"
    ],
    "secondDirection": null
+  },
+  {
+   "type": "fillet",
+   "name": "Inside fillet",
+   "line": 52,
+   "edges": {
+    "query": "qContainsPoint(qParallelEdges(qCreatedBy(id + \"Bracket\", EntityType.EDGE), vector(0.0, 1.0, 0.0)), vector(5.0, 0.0, 5.0) * millimeter)",
+    "picks": [
+     {
+      "point": [
+       5.0,
+       0.0,
+       5.0
+      ],
+      "curve": "line"
+     }
+    ]
+   },
+   "radius": {
+    "expression": "3 mm",
+    "value": 3.0
+   },
+   "tangentPropagation": true
   }
  ],
- "stoppedAt": {
-  "name": "Inside fillet",
-  "type": "fillet",
-  "line": 52,
-  "reason": "fillet is not covered yet"
- }
+ "stoppedAt": null
 }
