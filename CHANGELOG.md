@@ -12,6 +12,10 @@
   sends the script's constraints instead of generated ones, so a sketch exported from another CAD program keeps
   its designer's relations and dimensions (with live `#variables`). Paste and the local build keep the geometry as
   drawn. Example: `examples/native/constrained_bracket.fs`. Written for Local Shape's Onshape export.
+- **Feature bundles** (`fsgen studio bundle`): the requests a push would send, written to a JSON file with 0 calls,
+  for an app that inserts them itself (an Onshape App Store app's calls don't count against the allocation).
+  Features refer to earlier ones by `{{fid:NAME}}` tokens; face sketches carry four pre-turned variants. Format in
+  `docs/REFERENCE.md`; golden bundles in `tests/bundles/`.
 
 ### Fixed
 

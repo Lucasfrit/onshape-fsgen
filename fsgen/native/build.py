@@ -109,8 +109,10 @@ def sketch_frame(onshape_plane) -> tuple[np.ndarray, np.ndarray]:
     return np.array([[xf @ X, yf @ X], [xf @ Y, yf @ Y]]), np.zeros(2)
 
 
-def sketch_json(sk: SketchRec, ids: dict[str, str], with_dims: bool = True, frame=None) -> dict:
-    """`frame`: (R, t) from sketch_frame for a sketch on a part face (None: the script's coordinates are Onshape's)."""
+def sketch_json(sk: SketchRec, ids: dict[str, str], with_dims: bool = True, frame=None, odd: bool = False) -> dict:
+    """`frame`: (R, t) from sketch_frame for a sketch on a part face (None: the script's coordinates are Onshape's).
+    `odd`: geometry left in the script's frame for a face whose Onshape frame is at an odd angle to it (whoever
+    sends it rotates it): no position dimensions, and no horizontal/vertical relations."""
     R, t = frame if frame is not None else (np.eye(2), np.zeros(2))
     rot = math.atan2(R[1][0], R[0][0])
 
@@ -119,7 +121,7 @@ def sketch_json(sk: SketchRec, ids: dict[str, str], with_dims: bool = True, fram
 
     # Onshape's frame is a quarter turn from the script's: its horizontal is the script's vertical
     quarter = frame is not None and abs(R[0][0]) < 1e-6 and abs(abs(R[1][0]) - 1) < 1e-6
-    aligned = frame is None or quarter or (abs(R[1][0]) < 1e-6 and abs(abs(R[0][0]) - 1) < 1e-6)
+    aligned = not odd and (frame is None or quarter or (abs(R[1][0]) < 1e-6 and abs(abs(R[0][0]) - 1) < 1e-6))
 
     def hv(name):
         return {"HORIZONTAL": "VERTICAL", "VERTICAL": "HORIZONTAL"}.get(name, name) if quarter else name

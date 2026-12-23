@@ -156,6 +156,27 @@ def fit_view_command(path, tr, args) -> int:
         return 1
 
 
+def bundle_command(path, args) -> int:
+    """Write the requests a push would send as a feature bundle for an app to insert (0 API calls)."""
+    from .native.bundle import BundleError, bundle_file
+
+    try:
+        b, notes = bundle_file(path, args.name, args.variables)
+    except BundleError as e:
+        print(f"bundle not possible: {e}")
+        return 1
+    out = Path(args.out) if args.out else Path("out") / "bundle" / f"{path.stem}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(b, indent=1) + "\n")
+    faces = sum(1 for f in b["features"] if f["face"])
+    print(f"wrote {out}: {len(b['features'])} features"
+          + (f", {len(b['variableStudio']['variables'])} variables in a Variable Studio" if b["variableStudio"] else "")
+          + (f", {faces} face sketches" if faces else "") + " (0 Onshape calls)")
+    for n in notes:
+        print("note:", n)
+    return 0
+
+
 def cmd_studio(args):
     from .native import build as nb
     from .native.script import trace
@@ -181,6 +202,8 @@ def cmd_studio(args):
     print(f"push to \"{sname}\" ({'new' if st0 is None else 'update'}): " + est.text())
     if args.action == "paste":
         return paste_command(path, tr, args)
+    if args.action == "bundle":
+        return bundle_command(path, args)
     if args.action in ("fit", "view"):
         return fit_view_command(path, tr, args)
     if args.action in ("check", "build"):
@@ -423,13 +446,17 @@ def main(argv=None):
     g.set_defaults(fn=cmd_generate)
 
     s = sub.add_parser("studio", help="native Part Studio scripts: check or push to Onshape")
-    s.add_argument("action", choices=["check", "build", "fit", "view", "paste", "push"],
+    s.add_argument("action", choices=["check", "build", "fit", "view", "paste", "bundle", "push"],
                    help="check: trace + local build + print check (0 calls); build: also export STEP/STL/PNG "
                         "locally; fit: assembled-position interference check from <file>.fit.toml (0 calls); "
                         "view: interactive 3D viewer HTML (0 calls); paste: custom feature to paste into Onshape "
+                        "(0 calls); bundle: the requests a push would send, as a file for an app to insert "
                         "(0 calls); push: native tree via the API")
     s.add_argument("file")
     s.add_argument("--name", help="Part Studio name (default: file name)")
+    s.add_argument("--out", help="bundle: output file (default out/bundle/<name>.json)")
+    s.add_argument("--variables", choices=["studio", "tree"], default="studio",
+                   help="bundle: variables in one Variable Studio (default) or as Variable features in the tree")
     s.add_argument("--fresh", action="store_true", help="create a new Part Studio instead of updating")
     s.add_argument("--document", help="build in this existing document/branch (URL .../documents/<id>/w/<id>/...) "
                                       "instead of fsgen's own private document; also FSGEN_DOCUMENT")

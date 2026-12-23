@@ -104,6 +104,49 @@ In a chat, any coding assistant can be the designer instead: see `AGENTS.md`.
 The Onshape side uses one document (`fsgen-workspace`, id stored in `.fsgen_workspace.json`) with a Feature
 Studio `Gen`, a Part Studio holding a single instance of the generated feature, and an empty `Eval` Part Studio.
 
+## Feature bundles (`fsgen studio bundle`, format `fsgen-feature-bundle/1`)
+
+`fsgen studio bundle part.fs [--name N] [--out file.json] [--variables studio|tree]` traces and builds the script
+locally and writes the requests `studio push` would send to a new Part Studio, in order (0 Onshape calls). A tool
+with its own way into Onshape inserts them one by one and gets the same native tree. `tests/bundles/` holds golden
+bundles of three examples; `tests/test_bundle.py` checks that a bundle equals what a push sends on the fake server.
+
+```json
+{"format": "fsgen-feature-bundle/1", "name": "Bracket", "fsgenVersion": "0.2.0", "featureScriptVersion": "3083",
+ "script": "part.fs",
+ "variableStudio": {"name": "Bracket variables", "variables": [{"name": "width", "expression": "60 mm",
+                    "type": "LENGTH", "description": ""}]},
+ "features": [{"name": "Profile", "type": "newSketch", "line": 14, "feature": {"btType": "BTMSketch-151"},
+               "withoutDims": {"btType": "BTMSketch-151"}, "face": null}],
+ "local": {"parts": 1, "volume_mm3": 7077.2567, "area_mm2": 3603.9, "bbox_mm": [0, 0, 0, 60, 40, 10]}}
+```
+
+Inserting it the way `push_trace` does:
+
+1. **Variables** (`variableStudio` not null; `--variables tree` makes them `assignVariable` features at the start of
+   `features` instead): `POST variables/d/{did}/w/{wid}/variablestudio` `{"name": …}` → element id;
+   `POST variables/d/{did}/w/{wid}/e/{vsEid}/variables` with the `variables` array;
+   `POST variables/d/{did}/w/{wid}/e/{partStudioEid}/variablestudioreferences`
+   `{"references": [{"referenceElementId": vsEid, "entireVariableStudio": true}]}` (no referenceDocumentId in the
+   same document: that gives a 500).
+2. **Features** in order: `POST partstudios/d/{did}/w/{wid}/e/{eid}/features` `{"feature": <feature>}`. Bodies refer
+   to earlier features by tokens `{{fid:NAME}}` (in query strings `makeId("{{fid:Base}}")`, in feature lists
+   `"featureIds": ["{{fid:Hole}}"]`): replace each with the `featureId` Onshape returned for the bundle feature
+   named NAME. A token always names an earlier feature. Default planes and the origin are never tokens.
+   Variables in tree mode are named by Onshape's template, so key the returned ids by the bundle's `name`.
+3. **Status**: if a sketch comes back with a `featureStatus` other than OK, post `withoutDims` to
+   `…/features/featureid/{fid}` as `{"feature": {…, "featureId": fid}}`: geometry kept, driving dimensions
+   dropped, as push does. `line` is the script line of the call, for error messages.
+4. **Face sketches** (`face` not null): coordinates are in fsgen's frame on the face (`fsgenX`, `fsgenY`, world
+   axes), Onshape's x-axis there depends on how the face was made. Measure it with evaluateFeatureScript
+   (`evPlane(context, { "face" : <planeQuery with tokens replaced> }).x`, with `rollbackBarIndex` = the sketch's
+   position if later features exist), take `theta = atan2(X·fsgenY, X·fsgenX)` in degrees and send
+   `face.variants[theta]` (`variantsWithoutDims[theta]` as the fallback) for 0, 90, 180 or 270 (within 1e-6).
+   Otherwise `face.odd` is the sketch in fsgen's frame with no position dimensions and no horizontal/vertical
+   relations: rotate its geometry by -theta (line points and directions, circle and arc centres, arc parameters
+   -theta, point x/y) before sending it. `feature` equals `variants["0"]`.
+5. **Check** (optional): compare the Part Studio's mass properties with `local`.
+
 ## What FS-Lite supports
 
 See `fsgen/prompts.py` (the spec the LLM gets) for the full list. In short:

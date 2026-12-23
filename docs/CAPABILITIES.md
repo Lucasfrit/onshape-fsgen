@@ -137,6 +137,10 @@ liner, the ferrite STEP, pin and wire) the check takes ~7 s.
 `generate` always writes `paste_feature.fs` next to the script, so you can choose per part.
 `fsgen studio paste script.fs` writes it, copies it to Dropbox and the clipboard.
 
+A third way, for tools with their own route into Onshape: `fsgen studio bundle script.fs` writes the exact requests
+a push would send (0 calls) as a feature bundle, for an app to insert one by one. Format: `docs/REFERENCE.md`,
+"Feature bundles". Nothing inserts a bundle yet; an Onshape App Store app is being built for it.
+
 ## STEP → editable Onshape tree (featuretree)
 
 `fsgen recognize part.step` uses [featuretree](https://github.com/punkfab/featuretree)'s feature recognition
