@@ -183,6 +183,8 @@ function showBundle(text, source) {
   messages.replaceChildren();
   bundle = null;
   resetRun();
+  $("file-status").className = "muted";
+  $("file-status").textContent = "No part file chosen.";
   let parsed;
   try {
     parsed = JSON.parse(text);
@@ -193,42 +195,18 @@ function showBundle(text, source) {
   }
   const v = validateBundle(parsed);
   if (v.errors.length) {
-    messages.append(
-      el("li", { class: "err" }, `${source} can't be used. Make it again with fsgen; if that doesn't help, send this to support:`),
-      el("li", { class: "detail" }, el("details", {}, el("summary", {}, "What's wrong"), el("ul", {}, ...v.errors.map((e) => el("li", {}, e))))),
-    );
+    messages.append(el("li", { class: "err" }, `${source} can't be used. Make it again with fsgen. If that doesn't help, send this to support: ${v.errors.join(" ")}`));
     updateInsert();
     return;
   }
   const s = v.summary;
-  const chips = [
-    plural(s.features, "feature"),
-    plural(s.sketches, "sketch", "sketches"),
-    s.variables ? plural(s.variables, "variable") : null,
-  ].filter(Boolean);
-  summary.append(
-    el("div", { class: "part-name" }, s.name || "Unnamed part"),
-    el("div", { class: "chips" }, ...chips.map((c) => el("span", { class: "chip" }, c))),
-    s.variables
-      ? el("p", { class: "muted small" }, `The variables go into a new Variable Studio, "${parsed.variableStudio.name}", so you can change the sizes later.`)
-      : null,
-    el(
-      "details",
-      { class: "small" },
-      el("summary", {}, "File details"),
-      el(
-        "table",
-        {},
-        ...[
-          ["Made with", s.generator || "unknown"],
-          ["FeatureScript", s.featureScriptVersion || "not given"],
-          ["Volume in the file", s.localVolume === null ? "not given" : mm3(s.localVolume)],
-          ["Sketches on part faces", String(s.faceSketches)],
-        ].map(([k, val]) => el("tr", {}, el("td", {}, k), el("td", {}, val))),
-      ),
-    ),
-  );
-  summary.hidden = false;
+  const counts = [plural(s.features, "feature"), s.variables ? plural(s.variables, "variable") : null].filter(Boolean);
+  $("file-status").className = "";
+  $("file-status").replaceChildren(el("b", {}, s.name || "Unnamed part"), ` · ${counts.join(", ")}`);
+  if (s.variables) {
+    summary.append(el("p", { class: "muted" }, `The variables go into a new Variable Studio, "${parsed.variableStudio.name}".`));
+  }
+  summary.hidden = !summary.childNodes.length;
   for (const w of v.warnings) messages.append(el("li", { class: "warn" }, w));
   bundle = parsed;
   showFeatureList();
@@ -260,7 +238,6 @@ drop.addEventListener("drop", (ev) => {
   drop.classList.remove("over");
   readFile(ev.dataTransfer.files[0]);
 });
-$("paste-load").addEventListener("click", () => showBundle($("paste").value, "The pasted text"));
 
 // ------------------------------------------------------------------------------------------------ adding
 
@@ -381,13 +358,13 @@ function showResult(res) {
       el("p", { class: "outcome ok" }, `Done. ${plural(added, "feature")} added${vs ? `, with the variables in "${vs.name}"` : ""}.`),
     );
     const v = res.volume;
-    if (v && v.matches === true) result.append(el("p", { class: "check ok" }, `✓ The shape matches the file (${mm3(v.added_mm3)}).`));
+    if (v && v.matches === true) result.append(el("p", { class: "check ok" }, `The shape matches the file (${mm3(v.added_mm3)}).`));
     else if (v && v.hadParts) result.append(el("p", { class: "check muted" }, "The Part Studio already had parts, so the shape wasn't compared with the file."));
     else if (v && v.matches === false) {
       result.append(el("p", { class: "check warn" }, `The volume in Onshape (${mm3(v.added_mm3)}) differs from the file (${mm3(v.local_mm3)}). Look the part over.`));
     }
   } else {
-    const box = el("div", { class: "problem" }, el("p", { class: "outcome err" }, res.error || "Stopped."));
+    const box = el("div", {}, el("p", { class: "outcome err" }, res.error || "Stopped."));
     if (res.stop === "feature") {
       box.append(el("p", {}, `${added - 1} of ${total} features were added. The one that failed stays in the feature ` +
         "list so you can look at it; the ones after it were not added."));
@@ -400,17 +377,9 @@ function showResult(res) {
   }
   const warnings = res.warnings.filter((w) => !/differs from the file/.test(w));
   if (warnings.length) {
-    result.append(el("p", { class: "small" }, "Good to know:"), el("ul", { class: "messages" }, ...warnings.map((w) => el("li", { class: "warn" }, w))));
+    result.append(el("ul", { class: "messages" }, ...warnings.map((w) => el("li", { class: "warn" }, w))));
   }
-  result.append(
-    el(
-      "details",
-      { class: "small" },
-      el("summary", {}, "Technical details"),
-      el("p", { class: "muted" }, `${plural(res.requests, "request")} to Onshape in this run.`),
-      res.detail ? el("pre", {}, res.detail) : null,
-    ),
-  );
+  if (res.detail) result.append(el("p", { class: "muted small" }, res.detail));
 }
 
 $("insert").addEventListener("click", async () => {

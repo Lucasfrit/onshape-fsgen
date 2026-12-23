@@ -25,7 +25,8 @@ The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` 
   and is what the tests exercise. `help.html`, `privacy.html` and `terms.html` are the pages the store entry
   links to (with `[brackets]` left for the publisher), and `icon.svg` is the app's own icon.
 - The panel speaks to designers, not to fsgen's command line: it calls the bundle a "part file", lists each
-  feature with a tick as it is added, and keeps request counts and raw errors under "Technical details".
+  feature with a tick as it is added, and shows a raw error only when something fails. It is kept plain: one green,
+  thin rules, no cards or fold-outs; the file can be chosen or dropped anywhere on the panel.
   Light and dark follow the system setting; it is checked at 280 to 360 px. It doesn't read the user's
   profile (no name, no email), so it needs only the read and write document permissions.
 - `worker/worker.js` is a Cloudflare Worker that serves the panel, does the OAuth sign-in (it holds the client

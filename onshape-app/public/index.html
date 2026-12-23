@@ -9,19 +9,13 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <header>
-      <img src="icon.svg" alt="" width="28" height="28">
-      <div>
-        <h1>Import feature tree</h1>
-        <p class="lead">Adds a part made with fsgen to this Part Studio as normal, editable features.</p>
-      </div>
-    </header>
+  <main id="drop">
+    <h1>Import feature tree</h1>
+    <p class="lead">Adds a part made with fsgen to this Part Studio as normal, editable features.</p>
 
     <p id="context" class="notice" hidden></p>
 
-    <section class="step" id="step-signin">
-      <div class="step-head"><span class="num">1</span><h2>Sign in</h2></div>
+    <section>
       <div class="row">
         <span id="auth-status" class="muted">Not signed in.</span>
         <button id="signin" type="button">Sign in with Onshape</button>
@@ -29,24 +23,16 @@
       <p class="hint" id="signin-hint">Nothing happens? <a href="#" id="signin-popup">Sign in in a new window</a>.</p>
     </section>
 
-    <section class="step" id="step-file">
-      <div class="step-head"><span class="num">2</span><h2>Choose the part file</h2></div>
-      <label id="drop" class="drop" for="file">
-        <span class="drop-title">Choose a file</span>
-        <span class="muted">or drop the <b>.json</b> file from fsgen here</span>
-        <input id="file" type="file" accept=".json,application/json">
-      </label>
-      <details id="paste-box">
-        <summary>Paste the file's text instead</summary>
-        <textarea id="paste" rows="5" spellcheck="false" aria-label="Part file text"></textarea>
-        <button id="paste-load" type="button">Use pasted text</button>
-      </details>
+    <section>
+      <div class="row">
+        <span id="file-status" class="muted">No part file chosen.</span>
+        <label class="button" for="file">Choose file<input id="file" type="file" accept=".json,application/json"></label>
+      </div>
       <div id="summary" hidden></div>
       <ul id="messages" class="messages"></ul>
     </section>
 
-    <section class="step" id="step-insert">
-      <div class="step-head"><span class="num">3</span><h2>Add to this Part Studio</h2></div>
+    <section>
       <button id="insert" type="button" class="primary" disabled>Add features</button>
       <p id="insert-hint" class="hint"></p>
       <div id="progress" hidden>
@@ -58,9 +44,9 @@
     </section>
 
     <footer class="muted">
+      <a href="help.html" target="_blank" rel="noopener">Help</a> ·
       <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> ·
-      <a href="terms.html" target="_blank" rel="noopener">Terms</a> ·
-      <a href="help.html" target="_blank" rel="noopener">Help</a>
+      <a href="terms.html" target="_blank" rel="noopener">Terms</a>
     </footer>
   </main>
   <script type="module" src="app.js"></script>
