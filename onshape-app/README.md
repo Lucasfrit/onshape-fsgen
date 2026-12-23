@@ -1,0 +1,91 @@
+# fsgen Onshape app: insert a feature tree
+
+An Onshape app (a panel in the Part Studio) that reads an fsgen feature bundle and builds the native feature tree
+from it: sketches with constraints and dimensions, extrudes, mirrors, fillets and the rest, driven by `#variables`
+in a Variable Studio. It is the same tree `fsgen studio push` builds, without fsgen needing API keys.
+
+Why: Onshape counts API calls made with API keys and private OAuth apps against the user's annual allocation
+(2500 a year on EDU), and a native tree costs about one call per feature. Calls made through an app that is
+**public in the Onshape App Store** don't count
+([API limits](https://onshape-public.github.io/docs/auth/limits/),
+[App Store FAQ](https://www.onshape.com/en/app-integrations/faq)). Until the app is public, its calls count
+like any private app's.
+
+```
+fsgen studio bundle part.fs --name "Bracket"     # offline, 0 calls -> out/bundle/part.json
+# in Onshape: open the Part Studio, open the app's panel, choose part.json, Insert
+```
+
+The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` ("Feature bundles").
+
+## How it works
+
+- `public/` is the panel: `index.html`, `app.js` (UI, sign-in, API calls) and `inserter.js` (all the logic:
+  validation, `{{fid:NAME}}` tokens, face sketches, the insert loop). `inserter.js` has no browser dependencies
+  and is what the tests exercise.
+- `worker/worker.js` is a Cloudflare Worker that serves the panel, does the OAuth sign-in (it holds the client
+  secret) and forwards the panel's API calls to Onshape. It forwards only the eight endpoints the app uses
+  (add/update feature, evaluate FeatureScript, mass properties, Variable Studio create/set/reference, session
+  info), stores nothing, and never sees cookies. The access token lives in the panel's tab and expires after an
+  hour; the refresh token is not kept.
+- Insert order, as `push_trace` does it: Variable Studio (3 requests), then each feature (1 request). A sketch
+  that does not solve is re-sent without its dimensions (1 more). A sketch on a part face first measures the face's
+  x-axis (1 more) and picks the bundle's pre-turned variant; a face at an odd angle is turned by the app and sent
+  without position dimensions, with a warning. The first feature in ERROR stops the run, stays in the tree, and its
+  reason (`getFeatureError`) and script line are shown. At the end the Part Studio's volume is compared with
+  fsgen's local build.
+
+## Try it without an Onshape account
+
+```
+cd onshape-app
+npm test                    # 21 tests: golden bundles from tests/bundles/, fake Onshape, worker
+node test/dev-server.mjs    # the real worker against a fake Onshape on localhost:8787 / :8788
+```
+
+The dev server prints a panel URL with made-up document ids. "Sign in" goes through the fake OAuth flow, and
+Insert builds the tree in the fake server's memory (`http://localhost:8788/_fake/state` shows it).
+
+## Putting it in Onshape (done by the account owner)
+
+1. **Developer license.** Ask Onshape for a free developer license
+   ([Build an integration](https://www.onshape.com/en/app-integrations/build-an-integration), or
+   onshape-developer-relations@ptc.com). App Store listing needs it.
+2. **Register the OAuth app** under *My Account › Developer › OAuth applications*:
+   - Redirect URL: `https://<worker>/auth/callback`, where `<worker>` is the address the worker gets in step 3
+     (`fsgen-onshape-app.<your subdomain>.workers.dev`)
+   - Permissions: read and write documents (the app adds features and a Variable Studio). Nothing else.
+3. **Deploy the worker** (needs a Cloudflare account):
+   ```
+   cd onshape-app
+   npx wrangler deploy --var ONSHAPE_CLIENT_ID:<client id from step 2>
+   npx wrangler secret put ONSHAPE_CLIENT_SECRET
+   npx wrangler secret put STATE_SECRET        # any long random string
+   ```
+4. **Add the extension** to the OAuth app:
+   - Location: *Element right panel*, context: *Part Studio*.
+   - Action URL:
+     `https://<worker>/?documentId={$documentId}&workspaceId={$workspaceOrVersionId}&wvm={$workspaceOrVersion}&elementId={$elementId}`
+5. **Test it privately** (calls count against your own allocation while the app is private): subscribe to the
+   app, open a Part Studio, open the panel, sign in, insert `tests/bundles/plate.json`. Volume should be
+   23244.385 mm³.
+6. **Make it public**: store entry (description, screenshots), get the Developer Agreement from Developer
+   Relations (DocuSign), then *Request to make store entry public*. Review wants reviewer access, a short
+   tutorial from sign-in onwards, and a reason for each permission
+   ([launch checklist](https://onshape-public.github.io/docs/app-store/checklist)). Once it is public, its calls
+   no longer count against anyone's allocation.
+
+## Not done yet
+
+- Not run against real Onshape: only against the fake server. Things to confirm in step 5: that Onshape's
+  sign-in page loads inside the panel (otherwise use "Sign in in a new window"), that evalFeatureScript returns
+  the face's x-axis in the shape `simplify` expects, and the volume match.
+- Enterprise domains (`<company>.onshape.com`) are not handled: the worker talks to `cad.onshape.com`.
+- No refresh tokens: after an hour, sign in again (features already added stay).
+- Features already in the Part Studio are left alone; the bundle is added at the rollback bar.
+
+## Where things come from
+
+Everything here is built from Onshape's public API documentation and fsgen's own measurements
+(`docs/FINDINGS.md`). Nothing was taken from Onshape's web client. This app belongs to fsgen, not to opencraft:
+opencraft only writes a bundle or `.fs` file and never talks to Onshape itself.

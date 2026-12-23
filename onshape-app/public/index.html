@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>fsgen: insert feature tree</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Insert feature tree</h1>
+    <p class="lead">Builds a native Onshape feature tree from an fsgen bundle
+      (<code>fsgen studio bundle part.fs</code>): sketches with dimensions, extrudes and the rest, driven by
+      <code>#variables</code>.</p>
+
+    <section id="context" class="box"></section>
+
+    <section class="box">
+      <div class="row">
+        <span id="auth-status">Not signed in.</span>
+        <button id="signin" type="button">Sign in with Onshape</button>
+      </div>
+      <p class="hint">Sign-in page doesn't appear? <a href="#" id="signin-popup">Sign in in a new window</a>.</p>
+    </section>
+
+    <section class="box">
+      <label id="drop" class="drop" for="file">
+        <strong>Choose a bundle</strong> or drop the <code>.json</code> file here
+        <input id="file" type="file" accept=".json,application/json">
+      </label>
+      <details>
+        <summary>Paste the bundle instead</summary>
+        <textarea id="paste" rows="6" spellcheck="false" placeholder='{"format": "fsgen-bundle/1", ...}'></textarea>
+        <button id="paste-load" type="button">Read pasted bundle</button>
+      </details>
+      <div id="summary"></div>
+      <ul id="messages"></ul>
+    </section>
+
+    <section class="box">
+      <button id="insert" type="button" class="primary" disabled>Insert into this Part Studio</button>
+      <pre id="log" aria-live="polite"></pre>
+      <div id="result"></div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
