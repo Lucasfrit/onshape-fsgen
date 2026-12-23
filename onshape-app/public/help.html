@@ -19,15 +19,18 @@
     linked to a Variable Studio.</p>
 
   <h2>Where the part file comes from</h2>
-  <p>A part file is made on your own computer with fsgen, in three steps:</p>
+  <p>A part file is made on your own computer with fsgen, which is free and open source. Install it first: see
+    <a href="https://github.com/Lucasfrit/onshape-fsgen#quick-start" target="_blank" rel="noopener">Quick start</a>.
+    Then three steps:</p>
   <ol>
     <li><b>Describe the part as a script.</b> The script is a short text file (<code>part.fs</code>) with the
       part's sketches, features and variables. You can write it yourself, or ask an AI assistant to write it from
       a description such as "a 60 × 40 × 5 mm mounting plate with four 4.5 mm holes and 3 mm corner fillets"
-      (<code>fsgen generate "…"</code>, or a coding assistant in the fsgen folder).</li>
-    <li><b>Check it.</b> fsgen builds the part on your computer and checks it, without Onshape. Fix the script
-      until it looks right.</li>
-    <li><b>Make the part file:</b> <code>fsgen studio bundle part.fs</code> writes a <code>.json</code> file.
+      (<code>fsgen generate "…" --paste</code>, which makes no Onshape calls, or a coding assistant in the fsgen folder).</li>
+    <li><b>Check it.</b> <code>fsgen studio build part.fs</code> builds the part on your computer, checks it and
+      saves a preview image, without Onshape. Fix the script until it looks right.</li>
+    <li><b>Make the part file:</b> <code>fsgen studio bundle part.fs</code> writes
+      <code>out/bundle/part.json</code>.
       That is the file you choose in the panel.</li>
   </ol>
   <p>The AI, if you use one, only writes the script on your computer. This app never sends anything to an AI.

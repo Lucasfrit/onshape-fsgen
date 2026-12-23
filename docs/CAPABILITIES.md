@@ -108,8 +108,8 @@ What it does:
 - fillets/chamfers that OCCT refuses at meter scale are retried at millimeter scale (history kept)
 
 Not yet: UP_TO_* bounds, draft/taper, helix on a cylinder face (axisType SURFACE) or to an end point, sweep
-profile control/twist/scale, thicken, hole, sheet metal, surfaces, splines/ellipses in scripts, sketch
-constraints (dimensions only matter in Onshape), Onshape assemblies (multi-part fits are checked locally with
+profile control/twist/scale, thicken, hole, sheet metal, surfaces, splines/ellipses in scripts, solving
+sketch constraints (they are checked against the drawn geometry, and solved in Onshape), Onshape assemblies (multi-part fits are checked locally with
 `fsgen studio fit` instead).
 
 ## Multi-part designs: fit check and viewer (`fsgen/native/fit.py`, `viewer.py`, `printcheck.py`)
@@ -139,9 +139,9 @@ liner, the ferrite STEP, pin and wire) the check takes ~7 s.
 
 A third way, for tools with their own route into Onshape: `fsgen studio bundle script.fs` writes the exact requests
 a push would send (0 calls) as a feature bundle, for an app to insert one by one. Format: `docs/REFERENCE.md`,
-"Feature bundles". Nothing inserts a bundle yet; an Onshape App Store app is being built for it.
+"Feature bundles". The Onshape app in [`onshape-app/`](../onshape-app/README.md) inserts them.
 
-For other CAD programs: `fsgen studio tree script.fs` writes the tree (variables, constrained sketches, extrudes) as
+For other CAD programs: `fsgen studio tree script.fs` writes the tree (variables, constrained sketches, features) as
 JSON that Shapetree opens as editable features; `fsgen studio from-tree` reads it back. See `docs/REFERENCE.md`,
 "Tree JSON".
 

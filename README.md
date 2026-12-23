@@ -16,6 +16,17 @@ feature through the Onshape API.</em></p>
 account, copy it, and change a variable or a sketch. The descriptions the generated parts were made from are
 in [examples/prompts.md](examples/prompts.md).
 
+This repository holds two things that work together:
+
+- **fsgen**, a command-line tool that runs on your computer: an AI (or you) writes the part as a short script,
+  fsgen builds and checks it locally, and delivers it to Onshape.
+- **[fsgen Feature Tree Import](onshape-app/README.md)**, an Onshape app: a panel in the Part Studio that takes the
+  part file fsgen makes and adds the part as a normal feature tree. It is working in private testing and not in
+  the App Store yet.
+
+<p align="center"><img src="docs/images/onshape_app.png" width="760" alt="The app's panel in an Onshape Part Studio after adding a mounting plate: seven features ticked off, and the same seven features in the feature tree"><br>
+<em>The app after adding the sample plate: seven editable features, and a volume that matches the local build.</em></p>
+
 ## What makes it different
 
 LLM-generated 3D models are easy to find, but they arrive as a mesh, a STEP file or one opaque block of code:
@@ -66,7 +77,7 @@ AI's examples, built in Onshape by fsgen</em></p>
         │
         ▼  checked and test-built on your computer first (no API calls)
         │
-        ▼  sent to Onshape feature by feature  ──►  an editable feature tree in a new Part Studio
+        ▼  sent to Onshape feature by feature (by fsgen, or by the app)  ──►  an editable feature tree in a new Part Studio
 ```
 
 The local test build is a supporting tool, not the point: an OpenCascade engine that reproduces Onshape's
@@ -101,15 +112,18 @@ offline; their geometry is checked in Onshape after the push (see [What it can b
 
 ## Quick start
 
-Requirements: Python 3.11–3.14 (tested on 3.12 and 3.14), an Onshape account with API keys (*My Account → Developer → API keys*), and an AI to
-do the designing (see [Which AI?](#which-ai) — Claude works out of the box).
+Requirements: Python 3.11–3.14. To have parts designed for you, also an AI (see [Which AI?](#which-ai); Claude works
+out of the box). Onshape API keys (*My Account → Developer → API keys*) are only needed to push a native tree with
+fsgen; everything else below works without them.
 
 ```bash
 git clone https://github.com/Lucasfrit/onshape-fsgen && cd onshape-fsgen
-python3.14 -m venv .venv && .venv/bin/pip install -e . pytest   # or python3.12 / 3.13
-cp .env.example .env          # add your Onshape API keys
-.venv/bin/pytest              # offline test suite, no API calls
+python3 -m venv .venv && .venv/bin/pip install -e . pytest
+.venv/bin/fsgen studio build examples/native/plate.fs   # try it: builds an example, no AI and no Onshape
 ```
+
+That writes a STEP, an STL and a preview image to `out/plate/`. `.venv/bin/pytest` runs the test suite, also offline
+(about three minutes). To push to Onshape, `cp .env.example .env` and fill in your API keys.
 
 **In a chat with your coding assistant** (you steer between iterations). In Claude Code:
 
@@ -129,6 +143,13 @@ Other assistants (Codex, Cursor, Copilot, Gemini CLI, …) read the same workflo
 
 To paste: create a Feature Studio in Onshape, paste the file, and insert the feature in a Part Studio.
 
+For the Onshape app, make a part file from the script (`parts/<name>.fs`, or `part_studio.fs` in the run's output
+folder) and choose it in the panel:
+
+```bash
+.venv/bin/fsgen studio bundle examples/native/plate.fs --name "Plate"  # 0 API calls → out/bundle/plate.json
+```
+
 ## Which AI?
 
 fsgen is not tied to one model: the AI only has to write a text file (the Part Studio script); checking,
@@ -145,14 +166,16 @@ So far it has been used and tested with Claude; other models should work through
 well they write FeatureScript is untested. Results improve with models that can read the preview image and
 search the web.
 
-## Two ways into Onshape (native tree is the main one)
+## Three ways into Onshape
 
-| | **Paste** a custom feature | **Push** a native tree |
-|---|---|---|
-| API calls | 0 | ≈ features + 5 (a 9-feature part: 14) |
-| In Onshape | one feature with a parameter dialog | separate Sketch / Extrude / Fillet / … features |
-| Later edits | change parameters in the dialog | edit any sketch, dimension or feature; re-push costs 1–2 calls |
-| Checked first | yes, locally | yes, locally + 1-call volume check in Onshape |
+| | **Push** a native tree | **Import** with the app | **Paste** a custom feature |
+|---|---|---|---|
+| Command | `fsgen studio push` | `fsgen studio bundle`, then the panel | `fsgen studio paste` |
+| Needs | API keys | the app (private testing for now) | nothing |
+| API calls | ≈ features + 5 (a 9-feature part: 14) | about the same; they stop counting against your allocation [once the app is public](onshape-app/README.md) | 0 |
+| In Onshape | separate Sketch / Extrude / Fillet / … features | the same native tree | one feature with a parameter dialog |
+| Later edits | edit any sketch, dimension or feature; re-push costs 1–2 calls | edit any sketch, dimension or feature | change parameters in the dialog |
+| Checked first | locally, then a volume check in Onshape | locally, then a volume check in Onshape | locally |
 
 Push goes to an `fsgen-workspace` document, or to your own with `--document <Onshape URL>`. If you only want to
 look at a part, importing a STEP costs fewer calls; the native tree pays off once you edit or iterate
@@ -178,6 +201,8 @@ Also: **STEP → editable tree** (`fsgen recognize part.step`) using
 | `fsgen studio fit file.fs` | parts in their assembled position: overlaps, hinge/slide motions, snap fits | 0 |
 | `fsgen studio view file.fs` | interactive 3D viewer (HTML): print layout and assembly | 0 |
 | `fsgen studio paste file.fs` | custom feature to paste (clipboard) | 0 |
+| `fsgen studio bundle file.fs` | part file for the Onshape app | 0 |
+| `fsgen studio tree file.fs` / `from-tree file.json` | the feature tree as JSON for another CAD program, and back | 0 |
 | `fsgen studio push file.fs [--document URL]` | create / update the native tree incrementally | as estimated |
 | `fsgen recognize part.step` | STEP → editable Part Studio script | 0 |
 | `fsgen features [type]` | feature catalog / one feature's parameters | 0 |
@@ -187,6 +212,9 @@ All commands and options: [docs/REFERENCE.md](docs/REFERENCE.md).
 
 ## What's new
 
+- An Onshape app that adds a part as a native feature tree from a part file (`studio bundle`).
+- Scripts can write their own sketch constraints and dimensions, checked against the drawn geometry.
+- The feature tree as documented JSON (`studio tree`, `studio from-tree`) for other CAD programs.
 - Sketches on part faces, driven by variables like sketches on planes.
 - Variables now move every sketch line, polyline and arc point, not only rectangles and circles.
 - `--document <Onshape URL>`: build in your own document.
@@ -199,7 +227,8 @@ Full list: [CHANGELOG.md](CHANGELOG.md).
 - [docs/CAPABILITIES.md](docs/CAPABILITIES.md): what runs locally vs. in Onshape, feature table, local builder.
 - [docs/FINDINGS.md](docs/FINDINGS.md): Onshape API and FeatureScript behaviours discovered along the way
   (undocumented quirks, call accounting, what costs what). Useful even if you don't use fsgen.
-- [docs/REFERENCE.md](docs/REFERENCE.md): commands, the script dialect, rules, adding features.
+- [onshape-app/README.md](onshape-app/README.md): the Onshape app: how it works, trying it without an Onshape account.
+- [docs/REFERENCE.md](docs/REFERENCE.md): commands, file formats, the script dialect, rules, adding features.
 - [rules.md](rules.md): the modelling rules the LLM follows (edit to taste).
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version.
 
@@ -210,7 +239,8 @@ the description doesn't give are assumed (and listed in `assumptions.md`) or loo
 dimensions that contradict each other may be changed (see the fan adapter in
 [examples/prompts.md](examples/prompts.md)). How many repair rounds a part needs depends on the model: complex
 parts need a strong one and more tokens. Several advanced features are not supported yet. Threads build
-locally, but some helix/sweep details are not yet confirmed in Onshape.
+locally, but some helix/sweep details are not yet confirmed in Onshape. The app has added the sample plate in Onshape
+(twice, volume matching); parts with sketches on part faces are so far only tested against a fake Onshape.
 Not affiliated with Onshape or PTC.
 
 ## Credits and license

@@ -95,3 +95,29 @@ def test_any_cli_llm_can_be_the_designer(run, tmp_path, monkeypatch):
     res = gen.generate_native("a plate", tmp_path / "out2", name="Plate", paste=True,
                               llm_command=f"{sys.executable} {fake}")
     assert res["ok"] and res["verified"] and res["api_calls"] == 0
+
+
+def test_paste_mode_needs_no_onshape_keys_and_a_push_says_so_before_asking_the_llm(run, monkeypatch, tmp_path):
+    from fsgen import onshape
+    monkeypatch.setattr(onshape, "load_dotenv", lambda *a, **k: None)  # a developer's own .env must not count
+    monkeypatch.delenv("ONSHAPE_ACCESS_KEY")
+    monkeypatch.delenv("ONSHAPE_SECRET_KEY")
+    res, _ = run([block(PLATE)], review_rounds=0)
+    assert res["ok"] and res["api_calls"] == 0 and (tmp_path / "out/paste_feature.fs").exists()
+
+    fake = FakeLLM([block(PLATE)])
+    monkeypatch.setattr(gen, "make_llm", lambda *a, **k: fake)
+    with pytest.raises(onshape.MissingKeys):
+        gen.generate_native("a plate", tmp_path / "push", name="Plate")
+    assert fake.prompts == []
+
+
+def test_a_push_without_keys_prints_one_line_not_a_traceback(monkeypatch, tmp_path):
+    from fsgen import cli, onshape
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(onshape, "load_dotenv", lambda *a, **k: None)
+    monkeypatch.delenv("ONSHAPE_ACCESS_KEY", raising=False)
+    monkeypatch.delenv("ONSHAPE_SECRET_KEY", raising=False)
+    with pytest.raises(SystemExit) as e:
+        cli.main(["studio", "push", str(ROOT / "examples/native/plate.fs")])
+    assert "needs Onshape API keys" in str(e.value)

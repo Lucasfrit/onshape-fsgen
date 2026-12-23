@@ -39,6 +39,14 @@ class OnshapeError(RuntimeError):
     pass
 
 
+class MissingKeys(OnshapeError):
+    """No API keys set, and the command needs Onshape."""
+
+    def __init__(self):
+        super().__init__("this needs Onshape API keys: put ONSHAPE_ACCESS_KEY and ONSHAPE_SECRET_KEY in .env "
+                         "(see .env.example). Building, checking, paste files and part files need none.")
+
+
 class RateLimited(OnshapeError):
     def __init__(self, url, retry_after):
         hours = retry_after / 3600
@@ -75,15 +83,15 @@ class Onshape:
     """
 
     def __init__(self, access_key: str | None = None, secret_key: str | None = None,
-                 base_url: str | None = None, budget: int | None = None, purpose: str = ""):
+                 base_url: str | None = None, budget: int | None = None, purpose: str = "", need_keys: bool = True):
         load_dotenv()
         self.base = (base_url or os.environ.get("ONSHAPE_BASE_URL", "https://cad.onshape.com")).rstrip("/")
         ak = access_key or os.environ.get("ONSHAPE_ACCESS_KEY")
         sk = secret_key or os.environ.get("ONSHAPE_SECRET_KEY")
-        if not (ak and sk):
-            raise OnshapeError("ONSHAPE_ACCESS_KEY / ONSHAPE_SECRET_KEY not set (see .env.example)")
+        if need_keys and not (ak and sk):
+            raise MissingKeys()
         self.remaining: dict[str, str | None] = {}  # endpoint family -> X-Rate-Limit-Remaining
-        self.auth = (ak, sk)
+        self.auth = (ak, sk) if ak and sk else None
         self.s = requests.Session()
         self.s.headers.update({"Accept": "application/json;charset=UTF-8; qs=0.09"})
         self.calls = 0  # counted (2xx/3xx) calls made by this client
@@ -113,6 +121,8 @@ class Onshape:
 
     def request(self, method: str, path: str, *, json=None, params=None, raw=False,
                 accept: str | None = None, allow_redirects=True):
+        if self.auth is None:
+            raise MissingKeys()
         url = path if path.startswith("http") else f"{self.base}/api/{API_VERSION}/{path.lstrip('/')}"
         headers = {"Accept": accept} if accept else None
         for attempt in range(5):

@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- `fsgen generate --paste` works without Onshape API keys (it makes no calls, but stopped with a traceback). A push
+  without keys now says so in one line, before the AI is asked.
 - `build123d` is held below 0.14 (tested on 0.13): 0.15 changed the `Compound()` signature, which broke the fit check, the viewer and STEP
   recognition (5 tests failed with 0.15; all pass with 0.13).
 - The wheel now contains `fsgen/native/featurespecs.json` and `catalog.json`; an installed (non-editable) fsgen

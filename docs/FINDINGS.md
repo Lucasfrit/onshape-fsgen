@@ -395,5 +395,6 @@ A Claude agent in another project built a part with fsgen and reported what got 
   app (local worker, private App Store entry, free plan): `tests/bundles/plate.json` inserted as 7 features and a
   Variable Studio with 5 variables in 11 requests, all OK. Volume 23244.385 mm³, the same as fsgen's local build.
   So Onshape accepts the bundle bodies as `studio push` writes them, with `{{fid:NAME}}` tokens filled in by the app.
+- Second live run the same evening, with the app's new panel: same 7 features, and the volume matched again.
 - Not yet tried live: face-sketch bundles (the quarter-turn variants) and bundles with script constraints
   (`skConstraint`). Whether those 11 requests counted against the annual allocation was not measured here.
