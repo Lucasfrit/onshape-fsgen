@@ -126,3 +126,17 @@ def test_cli_writes_the_bundle(env):
     assert done.value.code in (0, None)
     b = json.loads(Path("out/bundle/plate.json").read_text())
     assert b["name"] == "Plate" and b["variableStudio"]["name"] == "Plate variables" and len(b["features"]) == 7
+
+
+def test_picked_profiles_by_point_pass_through_push_and_bundle():
+    """Local Shape's export picks some of a sketch's profiles with qContainsPoint over qSketchRegion."""
+    src = (EXAMPLES / "plate.fs").read_text().replace(
+        '"entities" : qSketchRegion(id + "Plate sketch"),',
+        '"entities" : qUnion([qContainsPoint(qSketchRegion(id + "Plate sketch"), vector(0, 0, 0) * millimeter)]),')
+    tr = trace(src)
+    assert tr.ok, tr.error
+    b = make_bundle(tr, "x")
+    params = {p["parameterId"]: p for p in b["features"][1]["feature"]["parameters"]}
+    q = params["entities"]["queries"][0]["queryString"]
+    assert q == ('query=qUnion([qContainsPoint(qSketchRegion(makeId("{{fid:Plate sketch}}")), '
+                 'vector(0.0, 0.0, 0.0) * millimeter)]);')
