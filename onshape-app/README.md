@@ -23,7 +23,7 @@ The bundle format is `fsgen-feature-bundle/1`, described in `docs/REFERENCE.md` 
 - `public/` is the panel: `index.html`, `app.js` (UI, sign-in, API calls) and `inserter.js` (all the logic:
   validation, `{{fid:NAME}}` tokens, face sketches, the insert loop). `inserter.js` has no browser dependencies
   and is what the tests exercise. `help.html`, `privacy.html` and `terms.html` are the pages the store entry
-  links to (with `[brackets]` left for the publisher), and `icon.svg` is the app's own icon.
+  links to, and `icon.svg` is the app's own icon.
 - The panel speaks to designers, not to fsgen's command line: it calls the bundle a "part file", lists each
   feature with a tick as it is added, and shows a raw error only when something fails. It is kept plain: one green,
   thin rules, no cards or fold-outs; the file can be chosen or dropped anywhere on the panel.

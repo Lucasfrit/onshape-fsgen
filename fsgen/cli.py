@@ -1,6 +1,11 @@
 """fsgen command line.
 
-  fsgen generate "a 60x40x5 mm plate with four M4 holes" [--cloud]
+Parts as an Onshape feature tree (Part Studio scripts):
+  fsgen generate "a 60x40x5 mm plate with four M4 holes" [--paste]
+  fsgen studio build part.fs           # local build, preview, checks (0 Onshape calls)
+  fsgen studio paste|bundle|push part.fs   # into Onshape: custom feature | part file for the app | API
+
+Single custom features (older mode):
   fsgen run part.fs [-p width=80mm] [--png] [--out DIR]
   fsgen watch part.fs                  # rebuild + live 3D viewer on every save
   fsgen push part.fs [-p ...]          # Onshape: upload, regenerate, compare, export STEP/STL
@@ -576,7 +581,11 @@ def main(argv=None):
     c.set_defaults(fn=cmd_compare)
 
     args = ap.parse_args(argv)
-    sys.exit(args.fn(args))
+    from .onshape import MissingKeys
+    try:
+        sys.exit(args.fn(args))
+    except MissingKeys as e:
+        sys.exit(f"fsgen: {e}")
 
 
 if __name__ == "__main__":

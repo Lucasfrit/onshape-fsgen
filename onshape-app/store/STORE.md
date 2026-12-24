@@ -59,7 +59,7 @@ Items marked **(you)** need the publisher; `[brackets]` are left for the publish
 
 Not requested: profile information (`OAuth2ReadPII`), delete, share, purchase, or company/team administration.
 
-**Images** (in `/mnt/project-files/fsgen/onshape-app-store/`):
+**Images** (kept outside this repository):
 
 - `hero-1280x640.png`: hero image draft. `[check the size the store form asks for, and that the corner overlay
   doesn't cover the panel; move it left if it does]`

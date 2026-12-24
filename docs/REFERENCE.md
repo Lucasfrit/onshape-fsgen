@@ -27,7 +27,7 @@ too); 4xx/5xx, browser use and public App Store apps are free ([Onshape API limi
 | export via API: STL / STEP | 1 / ~4 (or free from the Onshape UI) |
 
 `generate` is **local-first**: the script is checked, built, repaired and reviewed with the local builder
-(`fsgen/native/local.py`, matches Onshape's volume on all 8 reference parts), then pushed to Onshape once and
+(`fsgen/native/local.py`, matches Onshape's volume on the 7 reference parts measured there), then pushed to Onshape once and
 confirmed with one massproperties call. Variables go into one Variable Studio (3 calls for any number;
 `FSGEN_VARIABLES=tree` puts them in the feature tree instead, 1 call each). Measured: the pillow block
 (9 features, 5 variables) cost 14 calls in total. Exports are opt-in (`--export step,stl`); local STEP/STL
@@ -84,6 +84,8 @@ In a chat, any coding assistant can be the designer instead: see `AGENTS.md`.
 | `fsgen generate "<request>" [--name N] [--paste] [--reviews 2] [--no-web] [--document URL]` | **native**: prompt → script → Onshape feature tree → repair/review → `out/native/<run>/` (script, STEP/STL, Onshape renders, transcripts) |
 | `/make-part <description>` (in a Claude Code chat) | the chat designs `parts/<name>.fs` with the commands below; you steer, then paste or push |
 | `fsgen studio paste script.fs` | custom feature to paste into a Feature Studio (0 calls; clipboard + optional Dropbox copy) |
+| `fsgen studio bundle script.fs [--out F]` | part file for the Onshape app: the requests a push would send (0 calls), see "Feature bundles" |
+| `fsgen studio tree script.fs [--out F]` / `fsgen studio from-tree file.json` | the feature tree as JSON for another CAD program, and back to a script (0 calls), see "Tree JSON" |
 | `fsgen recognize part.step` | STEP → editable Part Studio script via featuretree recognition (0 calls) |
 | `fsgen usage [--set-official N]` | API calls used/left |
 | `fsgen spec` | print the instructions/spec the designer follows (rules, catalog, examples) |
@@ -229,6 +231,9 @@ in the file.
   `from-tree` writes the geometry as given, so the checks there need values that match it.
 
 ## What FS-Lite supports
+
+FS-Lite is the language of the older single-custom-feature mode (`fsgen run`, `push`, `eval`, `generate --custom`),
+not of Part Studio scripts; for those see `fsgen spec` and [CAPABILITIES.md](CAPABILITIES.md).
 
 See `fsgen/prompts.py` (the spec the LLM gets) for the full list. In short:
 

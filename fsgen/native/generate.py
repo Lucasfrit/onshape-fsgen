@@ -133,7 +133,8 @@ def generate_native(request: str, out_dir: Path | None = None, name: str | None 
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "request.txt").write_text(request)
     system = prompts.system_prompt()
-    o = Onshape(budget=budget, purpose=f"generate: {request[:60]}")
+    # paste mode never calls Onshape, so it works without keys; a push fails here, before the LLM is asked
+    o = Onshape(budget=budget, purpose=f"generate: {request[:60]}", need_keys=not paste)
     ws = None  # the fsgen Onshape document; looked up (or created once) only when pushing
     st = None  # the Part Studio is created only when a locally verified script is ready (saves calls)
     global _HEARTBEAT
@@ -237,7 +238,8 @@ def generate_native(request: str, out_dir: Path | None = None, name: str | None 
             result.update(ok=have_paste, mode="paste", local_metrics=loc.metrics(), paste_check=pchk,
                           files=[str(f) for f in files] + ([str(paste_file)] if have_paste else []))
             if have_paste:
-                log("paste mode: no Onshape calls. Paste paste_feature.fs into a Feature Studio.")
+                log("paste mode: no Onshape calls. Paste paste_feature.fs into a Feature Studio, or make a part file for "
+                    f"the Onshape app: fsgen studio bundle {out_dir / 'part_studio.fs'}")
             else:
                 log(f"paste mode: NO paste file - {pchk.get('error', 'the custom feature differs from the local build')}. "
                     f"The native script is in {out_dir / 'part_studio.fs'}; it can still be pushed "
